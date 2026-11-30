@@ -1,47 +1,2638 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>單元 10：主要頁面 UI 設計實作（含 AI 輔助）</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: "Helvetica Neue", Arial, sans-serif; background: #f4f4f4; color: #222; }
-    .slide { width: 100%; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px 80px; border-bottom: 2px solid #ddd; background: #fff; }
-    .slide:nth-child(even) { background: #f9f9f9; }
-    .slide-number { font-size: 12px; color: #aaa; margin-bottom: 16px; align-self: flex-start; }
-    h1 { font-size: 48px; font-weight: 700; color: #111; margin-bottom: 16px; text-align: center; }
-    h2 { font-size: 32px; font-weight: 600; color: #333; margin-bottom: 24px; }
-    p { font-size: 18px; line-height: 1.8; color: #555; max-width: 720px; text-align: center; }
-    ul { font-size: 18px; line-height: 2; color: #444; max-width: 680px; padding-left: 24px; align-self: flex-start; }
-    .tag { font-size: 13px; background: #222; color: #fff; padding: 4px 12px; border-radius: 20px; margin-bottom: 20px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 10 · 主要頁面 UI 設計實作（含 AI 輔助）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #fbfbfd;
+  --dark:    #1d1d1f;
+  --muted:   #86868b;
+  --accent:  #0066cc;
+  --accent2: #0071e3;
+  --accent3: #4094ff;
+  --surface: #f5f5f7;
+  --card:    #e8e8ed;
+  --border:  #d2d2d7;
+  --px: clamp(48px, 7vw, 112px);
+  --py: 52px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Progress bar ──────────────────────── */
+#prog {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--accent);
+  transition: width 0.55s cubic-bezier(.4,0,.2,1);
+  z-index: 200;
+  border-radius: 0 1px 1px 0;
+}
+
+/* ── Slide base ────────────────────────── */
+#deck { position: relative; width: 100%; height: 100vh; }
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--py) var(--px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: opacity .5s cubic-bezier(.4,0,.2,1),
+              transform .5s cubic-bezier(.4,0,.2,1),
+              visibility 0s .5s;
+  overflow: hidden;
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity .5s cubic-bezier(.4,0,.2,1),
+              transform .5s cubic-bezier(.4,0,.2,1),
+              visibility 0s 0s;
+}
+
+/* ── Layout regions ──────────────────────── */
+.slide-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  height: 28px;
+}
+
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.slide-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  height: 28px;
+}
+
+/* ── Header elements ─────────────────────── */
+.unit-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(0,102,204,.09);
+  padding: 4px 11px;
+  border-radius: 20px;
+}
+
+.slide-num {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--border);
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Footer elements ─────────────────────── */
+.course-label {
+  font-size: 11px;
+  color: var(--border);
+  letter-spacing: .02em;
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+}
+.dot.on {
+  background: var(--accent);
+  width: 16px;
+  border-radius: 2.5px;
+}
+
+/* ── Typography ─────────────────────────── */
+.overline {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 18px;
+}
+
+.divider {
+  width: 40px; height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-bottom: 26px;
+  margin-top: 4px;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 3.8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  color: var(--dark);
+}
+
+h2 {
+  font-size: clamp(.9rem, 1.5vw, 1.3rem);
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.65;
+  letter-spacing: -.01em;
+  margin-top: 14px;
+}
+
+/* ── Cover slide ────────────────────────── */
+.cover-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 28px;
+}
+.cover-eyebrow::before {
+  content: '';
+  display: block;
+  width: 28px; height: 1px;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
+.cover-title {
+  font-size: clamp(2.4rem, 5.2vw, 5rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+  color: var(--dark);
+  margin-bottom: 22px;
+}
+
+.cover-sub {
+  font-size: clamp(.9rem, 1.5vw, 1.25rem);
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.6;
+  letter-spacing: -.01em;
+  margin-bottom: 48px;
+}
+
+.cover-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.meta-dot {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+/* ── Agenda cards ────────────────────────── */
+.agenda-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.agenda-card {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 28px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid transparent;
+  transition: border-color .2s;
+}
+.agenda-card:hover { border-color: var(--border); }
+
+.a-step {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.a-time {
+  font-size: clamp(.85rem, 1.25vw, 1.1rem);
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.35;
+}
+
+.a-desc {
+  font-size: clamp(.78rem, 1.05vw, .95rem);
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 2px;
+}
+
+/* ── Bullet list ─────────────────────────── */
+.blist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 36px;
+}
+
+.blist li {
+  font-size: clamp(.88rem, 1.3vw, 1.15rem);
+  color: var(--dark);
+  line-height: 1.65;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border-radius: 12px;
+  transition: background .2s;
+}
+.blist li:hover { background: var(--card); }
+
+.blist li::before {
+  content: attr(data-n);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(0,102,204,.1);
+  padding: 2px 7px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  letter-spacing: .04em;
+}
+
+.blist.plain li::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: .55em;
+  padding: 0;
+}
+
+.blist .hl {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Background number ───────────────────── */
+.bg-n {
+  position: absolute;
+  right: calc(var(--px) - 16px);
+  top: 50%;
+  transform: translateY(-52%);
+  font-size: clamp(140px, 21vw, 260px);
+  font-weight: 800;
+  color: var(--surface);
+  letter-spacing: -.1em;
+  line-height: 1;
+  z-index: 0;
+  user-select: none;
+  pointer-events: none;
+}
+
+.slide-head, .slide-body, .slide-foot { position: relative; z-index: 1; }
+
+/* ── Layer badge ─────────────────────────── */
+.layer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(0,102,204,.08);
+  padding: 5px 12px;
+  border-radius: 20px;
+  margin-bottom: 18px;
+  width: fit-content;
+}
+
+/* ── Controls ────────────────────────────── */
+#ctrls {
+  position: fixed;
+  bottom: 28px;
+  right: clamp(36px, 5vw, 80px);
+  display: flex;
+  gap: 8px;
+  z-index: 100;
+}
+
+#ctrls button {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(29,29,31,.06);
+  color: var(--dark);
+  cursor: pointer;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .2s, transform .15s;
+}
+#ctrls button:hover { background: rgba(29,29,31,.12); transform: scale(1.06); }
+#ctrls button:active { transform: scale(.94); }
+#ctrls.dark button { background: rgba(255,255,255,.12); color: #f5f5f7; }
+#ctrls.dark button:hover { background: rgba(255,255,255,.2); }
+
+/* ── Quote block ─────────────────────────── */
+.quote-block {
+  border-left: 3px solid var(--accent);
+  padding: 16px 22px;
+  background: rgba(0,102,204,.05);
+  border-radius: 0 12px 12px 0;
+  margin-top: 28px;
+  margin-bottom: 10px;
+  font-size: clamp(.88rem, 1.25vw, 1.1rem);
+  line-height: 1.7;
+  color: var(--dark);
+}
+
+/* ── Two-column layout ───────────────────── */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 28px;
+}
+
+/* ── Principle card grid ─────────────────── */
+.principle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.p-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 18px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid transparent;
+  transition: border-color .2s, transform .2s;
+}
+.p-card:hover { border-color: var(--border); transform: translateY(-2px); }
+
+.p-card-num {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.p-card-title {
+  font-size: clamp(.82rem, 1.1vw, 1rem);
+  font-weight: 600;
+  color: var(--dark);
+  line-height: 1.3;
+}
+
+.p-card-desc {
+  font-size: clamp(.72rem, .95vw, .88rem);
+  color: var(--muted);
+  line-height: 1.55;
+  margin-top: 4px;
+}
+
+/* ── Law demo visualization ──────────────── */
+.demo-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 24px;
+}
+
+.demo-box {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+
+/* Proximity demo */
+.prox-demo { gap: 20px; }
+.dot-group { display: flex; gap: 4px; flex-direction: row; }
+.dot-group span {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent);
+  display: block;
+}
+.dot-single {
+  display: flex; flex-direction: column; gap: 4px; align-items: center;
+}
+.dot-single span {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--muted);
+  display: block;
+}
+
+/* Closure demo */
+.circle-open {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 4px solid var(--accent);
+  border-right-color: transparent;
+}
+
+/* Figure-ground demo */
+.fg-box {
+  width: 80px; height: 60px;
+  background: var(--dark);
+  border-radius: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.fg-box::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  background: #fff;
+  border-radius: 6px;
+}
+
+/* Fitts demo */
+.btn-small {
+  background: var(--muted); color: #fff;
+  border-radius: 6px; padding: 6px 10px;
+  font-size: 11px; font-weight: 600;
+}
+.btn-large {
+  background: var(--accent); color: #fff;
+  border-radius: 10px; padding: 14px 28px;
+  font-size: 14px; font-weight: 600;
+}
+
+/* Progress bar demo */
+.progress-demo {
+  width: 220px;
+}
+.progress-track {
+  height: 8px;
+  background: var(--card);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+}
+.progress-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+/* ── Dark slide variant ──────────────────── */
+.slide.dark { background: #1d1d1f; }
+.slide.dark h1 { color: #f5f5f7; }
+.slide.dark h2 { color: #86868b; }
+.slide.dark .overline { color: #4094ff; }
+.slide.dark .divider { background: #4094ff; }
+.slide.dark .layer-badge { background: rgba(64,148,255,.12); color: #4094ff; }
+.slide.dark .bg-n { color: #2c2c2e; }
+.slide.dark .blist li { background: rgba(255,255,255,.05); color: #f5f5f7; }
+.slide.dark .blist li:hover { background: rgba(255,255,255,.09); }
+.slide.dark .unit-pill { background: rgba(64,148,255,.15); color: #4094ff; }
+.slide.dark .slide-num { color: #48484a; }
+.slide.dark .course-label { color: #3a3a3c; }
+.slide.dark .dot { background: #3a3a3c; }
+.slide.dark .dot.on { background: #4094ff; }
+.slide.dark .quote-block { background: rgba(64,148,255,.08); border-color: #4094ff; color: #f5f5f7; }
+.slide.dark .p-card { background: rgba(255,255,255,.05); }
+.slide.dark .p-card:hover { border-color: #48484a; }
+.slide.dark .p-card-title { color: #f5f5f7; }
+.slide.dark .cover-eyebrow { color: #86868b; }
+.slide.dark .cover-title { color: #f5f5f7; }
+.slide.dark .cover-sub { color: #86868b; }
+.slide.dark .cover-meta { color: #86868b; }
+.slide.dark .meta-dot { background: #48484a; }
+.slide.dark .agenda-card { background: rgba(255,255,255,.05); }
+.slide.dark .a-time { color: #f5f5f7; }
+
+/* ── Checklist ───────────────────────────── */
+.checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.checklist li {
+  font-size: clamp(.8rem, 1.15vw, 1rem);
+  color: var(--dark);
+  line-height: 1.55;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+  user-select: none;
+}
+
+.checklist li::before {
+  content: '';
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 2px solid var(--border);
+  background: #fff;
+  margin-top: 1px;
+  transition: background .15s, border-color .15s;
+}
+
+.checklist li.checked {
+  background: rgba(0,102,204,.06);
+  border-color: rgba(0,102,204,.3);
+  color: var(--muted);
+}
+
+.checklist li.checked::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 10px;
+}
+
+/* ── Image layout (text + image side by side) ── */
+.img-layout {
+  display: grid;
+  grid-template-columns: 1fr 500px;
+  gap: 40px;
+  align-items: center;
+  flex: 1;
+}
+
+.img-layout .text-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.slide-img {
+  max-height: 320px;
+  max-width: 500px;
+  width: 500px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: transparent;
+}
+
+.slide-img.on-dark {
+  border-radius: 14px;
+  filter: brightness(.95);
+}
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+  :root { --px: 20px; --py: 24px; }
+
+  /* 手機版 slide 可上下捲動 */
+  html, body { overflow: auto; height: auto; }
+  #deck { height: auto; }
+  .slide {
+    position: relative;
+    inset: unset;
+    min-height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    transform: none !important;
+    opacity: 0;
+    visibility: hidden;
+    display: none;
+  }
+  .slide.active {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .slide-body { justify-content: flex-start; padding-top: 12px; padding-bottom: 16px; }
+  .course-label { display: none; }
+
+  /* 封面 */
+  .cover-title { font-size: 2.2rem; }
+  .cover-sub { font-size: .9rem; margin-bottom: 20px; }
+  .cover-meta { font-size: 11px; gap: 10px; }
+
+  /* 標題縮小 */
+  h1 { font-size: clamp(1.5rem, 6vw, 2.2rem); }
+  h2 { font-size: clamp(.85rem, 3.5vw, 1.1rem); margin-top: 10px; }
+
+  /* 大綱 */
+  .agenda-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  .agenda-card { padding: 18px 16px 20px; }
+
+  /* 原則卡片 */
+  .principle-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
+  .p-card { padding: 14px 12px 16px; }
+
+  /* 圖文版面：圖在下、文在上 */
+  .img-layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .slide-img {
+    width: 100%;
+    max-width: 100%;
+    max-height: 220px;
+    order: 2;
+  }
+  .img-layout .text-col { order: 1; }
+
+  /* 列表 */
+  .blist { margin-top: 14px; gap: 8px; }
+  .blist li { font-size: .9rem; padding: 10px 14px; }
+
+  /* 雙欄變單欄 */
+  .two-col { grid-template-columns: 1fr; gap: 16px; }
+
+  /* 引言 */
+  .quote-block { font-size: .9rem; padding: 12px 16px; margin-top: 14px; }
+
+  /* 背景大字隱藏 */
+  .bg-n { display: none; }
+
+  /* 控制按鈕 */
+  #ctrls { bottom: 16px; right: 16px; gap: 6px; }
+  #ctrls button { width: 36px; height: 36px; font-size: 13px; }
+
+  /* dots 縮小 */
+  .dot { width: 4px; height: 4px; }
+  .dot.on { width: 12px; }
+}
+
+/* ════════ Unit 08 · 視覺基礎專用元件 ════════ */
+.agenda-grid.four { grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.viz-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 26px;
+  align-items: stretch;
+}
+.viz-row.wide-left { grid-template-columns: 1.15fr .85fr; }
+
+.viz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.viz-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.viz-label.good { color: #1a7f37; }
+.viz-label.bad  { color: #cf222e; }
+
+.note {
+  font-size: clamp(.8rem, 1.1vw, .98rem);
+  color: var(--dark);
+  line-height: 1.7;
+}
+.note .hl { color: var(--accent); font-weight: 600; }
+.note-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.note-list li {
+  font-size: clamp(.8rem, 1.1vw, .98rem);
+  line-height: 1.6;
+  color: var(--dark);
+  padding-left: 16px;
+  position: relative;
+}
+.note-list li::before {
+  content: '';
+  position: absolute; left: 0; top: .6em;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+}
+.note-list .hl { color: var(--accent); font-weight: 600; }
+
+/* 8pt spacing scale */
+.sp-row { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-row b { width: 38px; color: var(--dark); font-weight: 600; }
+.sp-bar { height: 14px; background: var(--accent); border-radius: 3px; }
+.sp-bar.half { background: var(--accent3); opacity: .7; }
+.sp-row.bad b { color: #cf222e; }
+.sp-row.bad .sp-bar { background: #cf222e; opacity: .55; }
+
+/* Proximity demo */
+.prox-wrap { display: flex; gap: 20px; justify-content: center; }
+.prox-card { background: #fff; border-radius: 12px; padding: 16px; width: 170px; display: flex; flex-direction: column; border: 1px solid var(--border); }
+.ln { height: 8px; border-radius: 4px; background: var(--card); }
+.ln.t { height: 11px; width: 70%; background: var(--dark); opacity: .8; }
+.ln.s { width: 85%; }
+.ln.xs { width: 55%; }
+.prox-card.bad .ln { margin-bottom: 10px; }
+.prox-card.bad hr { border: none; border-top: 1px solid var(--border); margin: 0 0 10px; }
+.prox-card.good .grp { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.prox-card.good .grp:last-child { margin-bottom: 0; }
+.dim { font-size: 10px; color: var(--accent); font-weight: 600; text-align: center; margin-top: 8px; }
+
+/* Responsive grid demo */
+.grid-demo { display: flex; gap: 6px; height: 74px; padding: 0 14px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+.grid-demo span { flex: 1; background: rgba(0,102,204,.14); border-left: 1px solid rgba(0,102,204,.25); border-right: 1px solid rgba(0,102,204,.25); }
+.grid-demo.mobile { width: 140px; padding: 0 16px; gap: 10px; height: 120px; align-self: center; }
+.grid-key { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+.grid-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* F / Z pattern */
+.scan-wrap { display: flex; gap: 20px; justify-content: center; }
+.scan-wrap figure { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.scan-wrap figcaption { font-size: 12px; font-weight: 600; color: var(--dark); }
+.scan-wrap svg { width: 150px; height: 180px; background: #fff; border-radius: 10px; border: 1px solid var(--border); }
+
+/* Type scale */
+.type-scale { display: flex; flex-direction: column; gap: 10px; }
+.ts-row { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--card); padding-bottom: 8px; }
+.ts-row:last-child { border-bottom: none; }
+.ts-meta { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4; }
+.ts-meta b { color: var(--accent); font-weight: 700; display: block; font-size: 12px; }
+
+/* Line height demo */
+.lh-sample { font-size: 14px; color: var(--dark); background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); }
+.lh-sample.tight { line-height: 1.05; }
+.lh-sample.good { line-height: 1.6; max-width: 30em; }
+.lh-sample.long { line-height: 1.6; }
+
+/* Tabular figures */
+.num-col { font-size: 18px; font-weight: 500; color: var(--dark); text-align: right; background: #fff; border-radius: 10px; padding: 12px 18px; border: 1px solid var(--border); line-height: 1.7; }
+.num-col.prop { font-variant-numeric: proportional-nums; }
+.num-col.tab  { font-variant-numeric: tabular-nums; }
+.font-pair { display: flex; flex-direction: column; gap: 4px; background: #fff; border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border); }
+.font-pair .fp-name { font-size: 11px; color: var(--muted); }
+.font-pair .fp-sample { font-size: 20px; font-weight: 600; color: var(--dark); font-family: 'Inter', "PingFang TC", "Noto Sans TC", sans-serif; }
+
+/* 60-30-10 */
+.ratio-bar { display: flex; height: 44px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.ratio-bar div { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.mini-ui { background: #f5f5f7; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; }
+.mini-ui .bar { background: #1f3a5f; height: 30px; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+.mini-ui .bar i { width: 34px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.5); display: block; }
+.mini-ui .body { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.mini-ui .cta { align-self: flex-start; background: #ff7a1a; color: #fff; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 7px; margin-top: 4px; }
+
+/* Swatches */
+.sw-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.sw { display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.sw i { display: block; width: 46px; height: 34px; border-radius: 8px; border: 1px solid rgba(0,0,0,.06); }
+.sw.sm i { width: 30px; height: 30px; }
+.sw b { color: var(--dark); font-weight: 600; font-size: 11px; }
+.color-group { display: flex; flex-direction: column; gap: 8px; }
+.color-group h4 { font-size: 12px; font-weight: 700; color: var(--dark); }
+.color-group h4 span { font-weight: 400; color: var(--muted); margin-left: 6px; }
+
+/* Contrast */
+.contrast-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.cbox { border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--border); }
+.cbox .ct { font-size: 15px; font-weight: 500; }
+.cbox .cr { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pass { color: #1a7f37; }
+.fail { color: #cf222e; }
+
+/* Atomic design */
+.atomic { display: flex; align-items: stretch; gap: 10px; margin-top: 4px; }
+.atom-step { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.atom-step .an { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.atom-step .ad { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.atom-arrow { align-self: center; color: var(--border); font-size: 18px; }
+.ui-btn { background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; padding: 6px 12px; border-radius: 6px; }
+.ui-input { border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 11px; color: var(--muted); background: #fff; }
+.ui-search { display: flex; gap: 6px; align-items: center; }
+.ui-header { display: flex; justify-content: space-between; align-items: center; width: 100%; background: var(--surface); padding: 6px 8px; border-radius: 8px; gap: 6px; }
+.ui-logo { width: 22px; height: 22px; border-radius: 6px; background: var(--dark); }
+
+/* Pitfalls */
+.pit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+.pit { background: var(--surface); border-radius: 14px; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 10px; border: 1px solid transparent; }
+.pit-x { font-size: clamp(.82rem, 1.1vw, 1rem); font-weight: 600; color: var(--dark); line-height: 1.45; display: flex; gap: 8px; }
+.pit-x::before { content: '✕'; color: #cf222e; font-weight: 700; flex-shrink: 0; }
+.pit-fix { font-size: clamp(.75rem, 1vw, .9rem); color: var(--muted); line-height: 1.6; display: flex; gap: 8px; border-top: 1px solid var(--card); padding-top: 10px; }
+.pit-fix::before { content: '✓'; color: #1a7f37; font-weight: 700; flex-shrink: 0; }
+
+/* Pitfall demo (bad vs good mini illustrations) */
+.pit-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pd { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 22px 12px 12px; height: 150px; position: relative; overflow: hidden; }
+.pd.bad  { border-color: rgba(207,34,46,.35); }
+.pd.good { border-color: rgba(26,127,55,.35); }
+.pd-tag { position: absolute; top: 5px; left: 8px; font-size: 11px; font-weight: 700; }
+.pd.bad .pd-tag  { color: #cf222e; }
+.pd.good .pd-tag { color: #1a7f37; }
+.pd-stack { display: flex; flex-direction: column; gap: 6px; }
+.pd-stack .ln { height: 6px; }
+.pd-stack .ln.t { height: 8px; }
+.pd-btn { width: 52px; height: 14px; border-radius: 4px; background: var(--muted); }
+.pd.good .pd-btn { background: var(--dark); }
+.pd-blk { height: 14px; width: 80%; border-radius: 3px; background: var(--card); }
+.pd-gap { display: flex; align-items: center; font-size: 9px; font-weight: 700; padding-left: 4px; border-left: 2px solid; margin-left: 30%; line-height: 1; font-variant-numeric: tabular-nums; }
+.pd.bad .pd-gap  { color: #cf222e; border-color: rgba(207,34,46,.5); }
+.pd.good .pd-gap { color: #1a7f37; border-color: rgba(26,127,55,.5); }
+.pd-row { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; }
+.pd-row.boxed { border: 1px solid #888; border-radius: 6px; padding: 5px 6px; }
+.pd-row.tint { background: var(--surface); border-radius: 6px; padding: 6px; margin: 0 -4px; }
+
+.pd-type { display: flex; flex-direction: column; gap: 6px; line-height: 1.2; color: var(--dark); }
+.pd-para { font-size: 11px; color: var(--dark); margin: 0; }
+.pd .pd-tag { white-space: nowrap; }
+
+/* Part 3 / 4 pitfall demos */
+.pd-swatch { border-radius: 8px; padding: 10px; height: 100%; display: flex; flex-direction: column; gap: 5px; }
+.pd-swatch b { font-size: 12px; }
+.pd-swatch span { font-size: 10px; line-height: 1.5; }
+.pd-swatch em { font-style: normal; font-size: 9px; opacity: .7; margin-top: auto; font-variant-numeric: tabular-nums; }
+.pd-ui { display: flex; flex-direction: column; gap: 5px; }
+.pd-ui-bar { height: 14px; border-radius: 4px; }
+.pd-chip { align-self: flex-start; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; }
+.pd-ui .ln { height: 6px; }
+.pd-ui-btns { display: flex; gap: 5px; margin-top: 4px; }
+.pd-ui-btns span { flex: 1; font-size: 9px; font-weight: 700; color: #fff; text-align: center; padding: 4px 0; border-radius: 4px; }
+.pd-form { display: flex; flex-direction: column; gap: 6px; }
+.pd-in { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--muted); border: 1.5px solid var(--border); border-radius: 5px; padding: 0 7px; height: 24px; background: #fff; }
+.pd-in i { font-style: normal; font-weight: 700; }
+.pd-in em { font-style: normal; font-size: 9px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pd.bad .pd-in em { color: #cf222e; }
+.pd.good .pd-in em { color: #1a7f37; }
+.pd-err { font-size: 9px; font-weight: 600; color: #cf222e; }
+.pd-cb { font-size: 9px; color: var(--muted); line-height: 1.4; }
+.pd-radius { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pd-radius span { font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pd-r-card { grid-column: span 2; height: 36px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.pd-r-btn { height: 24px; background: var(--dark); color: #fff; }
+.pd-r-in { grid-column: span 2; height: 24px; border: 1px solid var(--border); color: var(--muted); background: #fff; }
+.pd-icons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; justify-items: center; margin-top: 18px; }
+.pd-icons svg { width: 26px; height: 26px; }
+.pd-cap { display: block; font-size: 9px; color: var(--muted); text-align: center; margin-top: 22px; }
+
+/* Workshop stages */
+.stage { background: var(--surface); border-radius: 16px; padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; }
+.stage-tag { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.stage h3 { font-size: clamp(.95rem, 1.35vw, 1.2rem); font-weight: 700; color: var(--dark); letter-spacing: -.01em; }
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; background: #fff; border: 1px solid var(--border); color: var(--dark); }
+
+@media (max-width: 768px) {
+  .agenda-grid.four { grid-template-columns: 1fr 1fr; }
+  .viz-row, .viz-row.wide-left { grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+  .pit-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+  .prox-wrap, .scan-wrap { flex-wrap: wrap; }
+  .atomic { flex-direction: column; }
+  .atom-arrow { transform: rotate(90deg); }
+  .ts-row { grid-template-columns: 84px 1fr; }
+  .contrast-grid { grid-template-columns: 1fr; }
+}
+
+/* ════════ Unit 09 · 元件與設計系統專用元件 ════════ */
+.mono, .tk, .dtable code, .code, .insp-row { font-family: 'SF Mono', ui-monospace, Menlo, Consolas, monospace; }
+.tk { font-size: .85em; font-weight: 600; color: var(--accent); background: rgba(0,102,204,.08); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+.slide.dark .tk { color: #4094ff; background: rgba(64,148,255,.12); }
+.slide.dark h2 strong { color: #f5f5f7; }
+
+/* Token flow */
+.flow { display: flex; align-items: stretch; gap: 8px; }
+.flow-step { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.fs-k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fs-v { font-size: 12px; color: var(--dark); line-height: 1.5; }
+.flow-arrow { align-self: center; color: var(--muted); font-size: 16px; }
+.tk-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.tk-cat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 10px; color: var(--muted); }
+.tk-cat b { font-size: 12px; color: var(--dark); }
+.tk-vis { height: 26px; display: flex; align-items: center; }
+
+/* Data table */
+.dtable { width: 100%; border-collapse: separate; border-spacing: 0; font-size: clamp(.72rem, .98vw, .88rem); background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.dtable th { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 9px 12px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.dtable td { padding: 8px 12px; border-bottom: 1px solid var(--card); color: var(--dark); line-height: 1.5; vertical-align: top; }
+.dtable tr:last-child td { border-bottom: none; }
+.dtable td:first-child { font-weight: 600; }
+.dtable code { font-size: .92em; color: var(--accent); }
+.cs { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(0,0,0,.1); }
+
+/* Light / Dark mode demo */
+.mode-demo {
+  --m-bg: #F8FAFC; --m-card: #FFFFFF; --m-text: #0F172A; --m-sub: #64748B; --m-border: #E2E8F0;
+  --m-btn: #0F766E; --m-btn-text: #FFFFFF; --m-warn: #B45309;
+  background: var(--m-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 12px; transition: background .3s;
+}
+.mode-demo[data-mode="dark"] {
+  --m-bg: #0F172A; --m-card: #1E293B; --m-text: #F8FAFC; --m-sub: #94A3B8; --m-border: #334155;
+  --m-btn: #2DD4BF; --m-btn-text: #0F172A; --m-warn: #FBBF24;
+}
+.md-card { background: var(--m-card); border: 1px solid var(--m-border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; transition: all .3s; }
+.md-card h4 { font-size: 14px; color: var(--m-text); transition: color .3s; }
+.md-card p { font-size: 11px; color: var(--m-sub); line-height: 1.5; transition: color .3s; }
+.md-warn { font-size: 11px; font-weight: 600; color: var(--m-warn); transition: color .3s; }
+.md-btn { align-self: flex-start; background: var(--m-btn); color: var(--m-btn-text); font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 7px; margin-top: 4px; transition: all .3s; }
+.md-toggle { align-self: flex-end; display: inline-flex; border: 1px solid var(--m-border); border-radius: 20px; padding: 2px; background: var(--m-card); transition: all .3s; }
+.md-toggle button { border: none; background: transparent; font: inherit; font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 16px; color: var(--m-sub); cursor: pointer; }
+.md-toggle button.on { background: var(--m-btn); color: var(--m-btn-text); }
+
+/* Inspector (pitfall demo) */
+.insp { display: flex; flex-direction: column; gap: 6px; }
+.insp-k { font-size: 9px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.insp-row { display: flex; align-items: center; gap: 6px; font-size: 10px; border: 1px solid var(--border); border-radius: 5px; padding: 4px 6px; background: #fff; color: var(--dark); white-space: nowrap; overflow: hidden; }
+.insp-row i { width: 12px; height: 12px; border-radius: 3px; display: block; flex-shrink: 0; }
+.insp-row s { color: #cf222e; text-decoration: none; }
+
+/* Layer tree (pitfall demo) */
+.tree { display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--dark); }
+.tree span { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tree .i1 { padding-left: 12px; }
+.tree .i2 { padding-left: 24px; }
+.tree em { font-style: normal; width: 10px; text-align: center; color: var(--muted); flex-shrink: 0; }
+.tree .cmp, .tree .cmp em { color: #7b61ff; }
+.tree .warn { color: #cf222e; }
+
+/* Atomic 5 levels */
+.atomic.five .atom-step { padding: 12px; gap: 8px; min-width: 0; }
+.atom-vis { min-height: 58px; display: flex; flex-direction: column; justify-content: center; gap: 6px; width: 100%; }
+.a-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.a-label { font-size: 10px; font-weight: 600; color: var(--dark); }
+.a-icon { width: 16px; height: 16px; }
+.a-search { display: flex; align-items: center; gap: 4px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 10px; color: var(--muted); background: #fff; }
+.a-search .x { margin-left: auto; font-size: 10px; color: var(--muted); }
+.a-nav { display: flex; align-items: center; gap: 4px; background: var(--surface); border-radius: 6px; padding: 5px; }
+.a-nav .lg { width: 14px; height: 14px; border-radius: 4px; background: var(--dark); flex-shrink: 0; }
+.a-nav .ln { height: 5px; flex: 1; }
+.a-card { border: 1px solid var(--border); border-radius: 6px; padding: 5px; display: flex; gap: 5px; align-items: center; }
+.a-card .th { width: 18px; height: 18px; border-radius: 4px; background: #99f6e4; flex-shrink: 0; }
+.skel { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.skel i { display: block; background: var(--card); border-radius: 3px; height: 8px; }
+.skel i.h { height: 10px; background: #c7c7cc; }
+.skel .two { display: flex; gap: 4px; }
+.skel .two i { flex: 1; height: 18px; }
+.page-mini { display: flex; flex-direction: column; gap: 3px; width: 100%; font-size: 9px; color: var(--dark); line-height: 1.3; }
+.page-mini b { font-size: 10px; }
+.page-mini .empty { border: 1px dashed var(--border); border-radius: 4px; padding: 3px 5px; color: var(--muted); }
+
+/* Main component vs instance */
+.mi { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 6px 0; }
+.mi-main { border: 1.5px dashed #7b61ff; border-radius: 10px; padding: 10px 16px 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.mi-tag { font-size: 10px; font-weight: 700; color: #7b61ff; letter-spacing: .02em; }
+.mi-arrows { display: flex; gap: 70px; color: var(--muted); font-size: 14px; }
+.mi-inst { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.mi-box { display: flex; flex-direction: column; gap: 6px; align-items: center; font-size: 10px; color: var(--muted); }
+.mi-box .mi-tag { color: #9b87ff; font-weight: 600; }
+.tbtn { background: #0F766E; color: #fff; font-size: 11px; font-weight: 600; padding: 7px 14px; border-radius: 7px; white-space: nowrap; }
+.tbtn.ovr { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f59e0b; }
+.ovr-note { color: #b45309; font-weight: 600; }
+
+/* State matrix */
+.mx-wrap { overflow-x: auto; }
+.mx { display: grid; grid-template-columns: 96px repeat(6, minmax(78px, 1fr)); gap: 10px 6px; align-items: center; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; min-width: 620px; }
+.mx-h { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.mx-r { font-size: 11px; font-weight: 600; color: var(--dark); }
+.mx-c { display: flex; justify-content: center; }
+.xb { font-family: inherit; font-size: 11px; font-weight: 600; height: 32px; padding: 0 12px; border-radius: 7px; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid transparent; white-space: nowrap; }
+.xb.pri { background: #0F766E; color: #fff; }
+.xb.pri.hov { background: #115E59; }
+.xb.pri.prs { background: #134E4A; }
+.xb.sec { background: #fff; color: #0F766E; border-color: #0F766E; }
+.xb.sec.hov { background: #F0FDFA; }
+.xb.sec.prs { background: #CCFBF1; }
+.xb.gho { background: transparent; color: #0F766E; }
+.xb.gho.hov { background: #F0FDFA; }
+.xb.gho.prs { background: #CCFBF1; }
+.xb.lnk { background: transparent; color: #0F766E; padding: 0 4px; }
+.xb.lnk.hov { text-decoration: underline; }
+.xb.lnk.prs { color: #134E4A; text-decoration: underline; }
+.xb.foc { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2563EB; }
+.xb.dis { background: #E2E8F0; color: #94A3B8; border-color: transparent; }
+.xb.gho.dis, .xb.lnk.dis { background: transparent; }
+.xb .spin { width: 11px; height: 11px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: u9spin .8s linear infinite; }
+@keyframes u9spin { to { transform: rotate(360deg); } }
+.size-row { display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; }
+.size-row .xb.l { height: 48px; padding: 0 22px; font-size: 14px; border-radius: 9px; }
+.size-row .xb.m { height: 40px; padding: 0 18px; font-size: 13px; border-radius: 8px; }
+.size-row .xb.s { height: 32px; padding: 0 12px; font-size: 11px; }
+.size-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* Figma properties panel */
+.pp { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; }
+.pp-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); gap: 8px; }
+.pp-ctl { font-size: 11px; color: var(--dark); border: 1px solid var(--border); border-radius: 5px; padding: 3px 8px; background: var(--surface); white-space: nowrap; }
+.pp-sw { width: 26px; height: 15px; border-radius: 8px; background: #0F766E; position: relative; flex-shrink: 0; }
+.pp-sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; }
+.pp-sw.off { background: var(--card); }
+.pp-sw.off::after { right: auto; left: 2px; }
+.pp-type { font-size: 10px; font-weight: 700; color: #7b61ff; }
+
+/* Variant explosion */
+.vgrid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.vgrid i { display: block; aspect-ratio: 1.6; border-radius: 2px; background: rgba(207,34,46,.35); }
+.vgrid.good i { background: rgba(26,127,55,.4); }
+.v-count { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 800; letter-spacing: -.03em; color: var(--dark); font-variant-numeric: tabular-nums; }
+.v-count small { font-size: 12px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+.v-formula { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bool-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.bool-chips span { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; color: var(--dark); background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 3px 9px 3px 4px; }
+
+/* Pillars */
+.pillar-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.pillar-list li { font-size: clamp(.75rem, 1vw, .9rem); color: var(--dark); line-height: 1.5; padding-left: 14px; position: relative; }
+.pillar-list li::before { content: ''; position: absolute; left: 0; top: .6em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+/* Auto layout demo + code */
+.al-fig { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px 14px 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.al-btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: #0F766E; color: #fff; font-size: 13px; font-weight: 600; border-radius: 8px; position: relative; outline: 1.5px dashed #f472b6; outline-offset: 0; }
+.al-btn svg { width: 14px; height: 14px; }
+.al-specs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.al-specs span { font-size: 10px; font-weight: 600; color: #be185d; background: #fdf2f8; border-radius: 4px; padding: 2px 7px; }
+.code { font-size: 11.5px; line-height: 1.7; background: #1d1d1f; color: #f5f5f7; border-radius: 12px; padding: 14px 16px; white-space: pre; overflow-x: auto; }
+.code .c { color: #86868b; }
+.code .k { color: #4094ff; }
+.code .s { color: #ffd479; }
+
+/* Documentation Do / Don't */
+.doc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.doc-card { background: #fff; border: 1px solid var(--border); border-top: 3px solid; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.doc-card.do { border-top-color: #1a7f37; }
+.doc-card.dont { border-top-color: #cf222e; }
+.doc-tag { font-size: 11px; font-weight: 700; }
+.doc-card.do .doc-tag { color: #1a7f37; }
+.doc-card.dont .doc-tag { color: #cf222e; }
+.doc-cap { font-size: 11px; color: var(--muted); line-height: 1.55; border-top: 1px solid var(--card); padding-top: 8px; margin-top: auto; }
+.fl { font-size: 11px; font-weight: 600; color: var(--dark); }
+.rg { display: flex; flex-direction: column; gap: 7px; font-size: 12px; color: var(--dark); }
+.rg label { display: flex; align-items: center; gap: 8px; }
+.rg i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); display: block; position: relative; flex-shrink: 0; }
+.rg i.on { border-color: #0F766E; }
+.rg i.on::after { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; background: #0F766E; }
+.dd { display: flex; justify-content: space-between; align-items: center; font-size: 12px; border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; color: var(--muted); background: #fff; }
+
+@media (max-width: 768px) {
+  .flow { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+  .tk-cats { grid-template-columns: repeat(3, 1fr); }
+  .doc-pair { grid-template-columns: 1fr; }
+  .mi-arrows { gap: 40px; }
+  .dtable { font-size: .75rem; }
+  .dtable th, .dtable td { padding: 7px 8px; }
+}
+
+
+/* Resources slide */
+.res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 32px; }
+.res-card { display: flex; flex-direction: column; gap: 12px; background: var(--surface); border: 1px solid transparent; border-radius: 18px; padding: 28px 28px 24px; text-decoration: none; color: var(--dark); transition: border-color .2s, transform .2s; }
+.res-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.res-tag { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.res-title { font-size: clamp(1.05rem, 1.6vw, 1.4rem); font-weight: 700; letter-spacing: -.02em; }
+.res-desc { font-size: clamp(.82rem, 1.1vw, .98rem); color: var(--muted); line-height: 1.65; }
+.res-go { margin-top: auto; padding-top: 8px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--accent); }
+.res-go svg { width: 16px; height: 16px; }
+@media (max-width: 768px) { .res-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; } .res-card { padding: 20px; } }
+
+/* ════════ Unit 10 · 主要頁面實作專用元件 ════════ */
+.cn { font-family: 'Inter', "PingFang TC", "Noto Sans TC", sans-serif; }
+
+/* Segmented toggle */
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 20px; padding: 2px; background: #fff; align-self: flex-start; flex-wrap: wrap; }
+.seg button { border: none; background: transparent; font: inherit; font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 16px; color: var(--muted); cursor: pointer; }
+.seg button.on { background: var(--dark); color: #fff; }
+
+/* Fidelity spectrum */
+.fid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
+.fid-card { background: var(--surface); border-radius: 14px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; border: 1.5px solid transparent; position: relative; }
+.fid-card.now { border-color: var(--accent); background: rgba(0,102,204,.05); }
+.fid-now { position: absolute; top: -10px; right: 12px; font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); padding: 2px 8px; border-radius: 10px; }
+.fid-vis { height: 112px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; position: relative; }
+.fid-k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.fid-t { font-size: clamp(.85rem, 1.15vw, 1.02rem); font-weight: 700; color: var(--dark); }
+.fid-d { font-size: clamp(.72rem, .95vw, .86rem); color: var(--muted); line-height: 1.55; }
+.fid-d b { color: var(--dark); font-weight: 600; }
+.wf-box { background: var(--card); border-radius: 4px; position: relative; }
+.wf-img { background: var(--card); border-radius: 4px; position: relative; overflow: hidden; }
+.wf-img::before, .wf-img::after { content: ''; position: absolute; left: 50%; top: 50%; width: 140%; height: 1px; background: #c7c7cc; }
+.wf-img::before { transform: translate(-50%, -50%) rotate(28deg); }
+.wf-img::after  { transform: translate(-50%, -50%) rotate(-28deg); }
+.hot { position: absolute; border: 1.5px solid #7b61ff; border-radius: 5px; background: rgba(123,97,255,.08); }
+.hot-arrow { position: absolute; font-size: 14px; color: #7b61ff; font-weight: 700; }
+
+/* Phone mock */
+.ph { width: 236px; flex-shrink: 0; border-radius: 28px; border: 6px solid #1d1d1f; background: #fff; overflow: hidden; box-shadow: 0 14px 34px rgba(0,0,0,.12); }
+.ph-screen { height: 392px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 14px 12px; color: #0F172A; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; }
+.ph-logo { font-size: 13px; font-weight: 800; color: #0F766E; letter-spacing: -.02em; }
+.ph-av { width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #FBBF24, #F59E0B); }
+.ph-h { font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
+.ph-sub { font-size: 10px; color: #64748B; line-height: 1.5; margin-top: -4px; }
+.ph-search { display: flex; align-items: center; gap: 6px; font-size: 10px; color: #94A3B8; background: #F1F5F9; border-radius: 9px; padding: 8px 10px; }
+.ph-chips { display: flex; gap: 5px; }
+.ph-chips span { font-size: 10px; font-weight: 600; padding: 4px 9px; border-radius: 14px; background: #F1F5F9; color: #334155; white-space: nowrap; }
+.ph-chips span.on { background: #0F766E; color: #fff; }
+.ph-sec { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-weight: 700; margin-top: 2px; }
+.ph-sec a { font-size: 10px; font-weight: 600; color: #0F766E; text-decoration: none; }
+.ev { display: flex; gap: 9px; align-items: stretch; }
+.ev-img { width: 64px; height: 64px; border-radius: 10px; flex-shrink: 0; position: relative; }
+.ev-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ev-tag { align-self: flex-start; font-size: 9px; font-weight: 700; color: #0F766E; background: #CCFBF1; padding: 1px 6px; border-radius: 4px; }
+.ev-title { font-size: 11.5px; font-weight: 700; line-height: 1.35; }
+.ev-meta { font-size: 9.5px; color: #64748B; }
+.ev-price { font-size: 11px; font-weight: 700; color: #0F172A; margin-top: auto; }
+.g1 { background: linear-gradient(135deg, #5EEAD4, #0F766E); }
+.g2 { background: linear-gradient(135deg, #FDE68A, #F59E0B); }
+.g3 { background: linear-gradient(135deg, #C4B5FD, #6D28D9); }
+/* Lo-fi */
+.lo .ph-screen { color: #8e8e93; }
+.lo .lb { font-size: 9px; color: #aeaeb2; font-family: 'SF Mono', ui-monospace, Menlo, monospace; }
+.lo .bx { background: #e5e5ea; border-radius: 4px; }
+.lo .bx.o { background: #fff; border: 1.5px solid #d1d1d6; }
+.lo .bx.pill { border-radius: 14px; height: 18px; width: 44px; }
+
+/* Step list */
+.steps { list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: st; }
+.steps li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; background: var(--surface); border-radius: 12px; padding: 11px 14px; font-size: clamp(.78rem, 1.05vw, .95rem); line-height: 1.55; color: var(--dark); counter-increment: st; }
+.steps li::before { content: counter(st); width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.steps li b { display: block; font-weight: 700; }
+.steps li span { color: var(--muted); font-size: .92em; }
+
+/* Squint test */
+.sq-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.sq { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 9px; transition: filter .4s; color: #0F172A; }
+.sq-wrap.blur .sq { filter: blur(5px); }
+.sq .t { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.sq .s { font-size: 11px; color: #64748B; line-height: 1.55; }
+.sq .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sq .b { font-size: 11px; font-weight: 700; padding: 8px 14px; border-radius: 8px; }
+.sq.bad .t, .sq.bad .s { font-weight: 800; color: #0F172A; font-size: 15px; }
+.sq.bad .s { font-size: 13px; }
+
+/* Core pages */
+.cp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+.cp { background: var(--surface); border-radius: 16px; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.cp-vis { height: 120px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.cp h3 { font-size: clamp(.95rem, 1.3vw, 1.15rem); font-weight: 700; color: var(--dark); }
+.cp-row { display: grid; grid-template-columns: 58px 1fr; gap: 8px; font-size: clamp(.72rem, .95vw, .86rem); line-height: 1.5; color: var(--dark); }
+.cp-row em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .04em; padding-top: 2px; }
+
+/* Card anatomy */
+.anat { display: flex; gap: 22px; align-items: center; justify-content: center; }
+.acard { width: 260px; background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 28px rgba(15,23,42,.08); color: #0F172A; flex-shrink: 0; }
+.acard-img { height: 128px; position: relative; }
+.acard-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+.acard-t { font-size: 15px; font-weight: 700; line-height: 1.35; }
+.acard-m { font-size: 11px; color: #64748B; display: flex; align-items: center; gap: 5px; }
+.acard-f { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 10px; border-top: 1px solid #E2E8F0; }
+.acard-p { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.acard-s { font-size: 10px; font-weight: 700; color: #B45309; background: #FEF3C7; padding: 2px 7px; border-radius: 5px; }
+.mk { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; background: #7b61ff; color: #fff; font-size: 10px; font-weight: 700; flex-shrink: 0; font-family: 'Inter', sans-serif; }
+.acard-img .mk { position: absolute; }
+.mk-rel { position: relative; }
+.legend { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.legend li { display: grid; grid-template-columns: 17px 1fr; gap: 10px; align-items: start; font-size: clamp(.78rem, 1.02vw, .92rem); line-height: 1.5; color: var(--dark); }
+.legend li .mk { margin-top: 2px; }
+.legend b { font-weight: 700; }
+.legend span.d { color: var(--muted); }
+
+/* Stress test cards */
+.st-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.sc { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; color: #0F172A; display: flex; flex-direction: column; }
+.sc-img { height: 82px; position: relative; display: flex; align-items: center; justify-content: center; }
+.sc-b { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.sc-t { font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+.sc-t.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-m { font-size: 10px; color: #64748B; }
+.sc-f { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 6px; }
+.sc-p { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sc-btn { font-size: 10px; font-weight: 700; color: #fff; background: #0F766E; padding: 5px 10px; border-radius: 6px; }
+.sc-btn.off { background: #E2E8F0; color: #94A3B8; }
+.sc.broken .sc-t { white-space: nowrap; overflow: visible; }
+.sc-broken-img { font-size: 10px; color: #94A3B8; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sc-fallback { font-size: 22px; }
+.flag { position: absolute; font-size: 9px; font-weight: 700; color: #fff; background: #cf222e; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap; }
+.flag.ok { background: #1a7f37; }
+
+/* Prompt block */
+.pr { background: #1d1d1f; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.pr-h { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: #2c2c2e; font-size: 11px; font-weight: 600; color: #a1a1a6; gap: 10px; }
+.pr-copy { border: none; background: rgba(255,255,255,.12); color: #f5f5f7; font: inherit; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; transition: background .2s; }
+.pr-copy:hover { background: rgba(255,255,255,.22); }
+.pr-copy.done { background: #1a7f37; }
+.pr pre { margin: 0; padding: 14px 16px 16px; font-family: 'SF Mono', ui-monospace, Menlo, Consolas, "PingFang TC", monospace; font-size: clamp(10.5px, .9vw, 12.5px); line-height: 1.75; color: #f5f5f7; white-space: pre-wrap; word-break: break-word; }
+.pr pre i { font-style: normal; color: #ffd479; }
+.pr pre u { text-decoration: none; color: #86868b; }
+.pr-sm pre { font-size: clamp(10px, .82vw, 11.5px); line-height: 1.65; padding: 12px 14px; }
+
+/* AI output sample */
+.out { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.out-k { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.out-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: clamp(.78rem, 1vw, .92rem); color: var(--dark); padding: 6px 10px; border-radius: 8px; background: var(--surface); }
+.out-row small { font-size: 10px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.out-row.pick { background: rgba(26,127,55,.08); box-shadow: inset 0 0 0 1.5px rgba(26,127,55,.45); }
+.out-row.drop { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(207,34,46,.6); }
+.why { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.why.ok { color: #1a7f37; background: rgba(26,127,55,.1); }
+.why.no { color: #cf222e; background: rgba(207,34,46,.08); }
+.sev { font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+.sev.h { color: #fff; background: #cf222e; }
+.sev.m { color: #fff; background: #d97706; }
+.sev.l { color: var(--dark); background: var(--card); }
+.issue { display: flex; gap: 8px; align-items: flex-start; font-size: clamp(.74rem, .95vw, .86rem); line-height: 1.5; color: var(--dark); padding: 7px 0; border-bottom: 1px solid var(--card); }
+.issue:last-child { border-bottom: none; }
+.issue span.d { color: var(--muted); display: block; font-size: .92em; }
+
+/* Style directions */
+.dir-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dir { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.dir-sw { display: flex; height: 34px; }
+.dir-sw i { display: block; }
+.dir-b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+.dir-b b { font-size: 11.5px; color: var(--dark); }
+.dir-b span { font-size: 10px; color: var(--muted); line-height: 1.45; }
+
+/* Mini JSON → card */
+.json-flow { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.json-flow .code { font-size: 10.5px; line-height: 1.6; padding: 12px 14px; }
+
+/* Timeline */
+.tl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 26px; position: relative; }
+.tl-step { display: flex; flex-direction: column; gap: 8px; padding: 0 10px 0 0; position: relative; }
+.tl-bar { height: 8px; border-radius: 4px; margin-right: 4px; }
+.tl-time { font-size: 11px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.tl-t { font-size: clamp(.82rem, 1.1vw, 1rem); font-weight: 700; color: var(--dark); line-height: 1.35; }
+.tl-d { font-size: clamp(.72rem, .92vw, .84rem); color: var(--muted); line-height: 1.55; }
+.tl-ai { align-self: flex-start; font-size: 9px; font-weight: 700; color: #7b61ff; background: rgba(123,97,255,.1); padding: 2px 7px; border-radius: 10px; }
+
+/* Design note doc mock */
+.docm { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.05); }
+.docm-h { font-size: 14px; font-weight: 800; color: var(--dark); letter-spacing: -.01em; border-bottom: 2px solid var(--dark); padding-bottom: 8px; }
+.docm-s { display: grid; grid-template-columns: 84px 1fr; gap: 10px; font-size: clamp(.74rem, .95vw, .86rem); line-height: 1.55; color: var(--dark); }
+.docm-s em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: .04em; padding-top: 2px; }
+.docm-s span { color: var(--muted); }
+.say { display: flex; flex-direction: column; gap: 6px; border-radius: 12px; padding: 12px 14px; font-size: clamp(.78rem, 1vw, .92rem); line-height: 1.6; color: var(--dark); }
+.say.bad { background: rgba(207,34,46,.05); border: 1px solid rgba(207,34,46,.25); }
+.say.good { background: rgba(26,127,55,.05); border: 1px solid rgba(26,127,55,.3); }
+.say b { font-size: 11px; }
+.say.bad b { color: #cf222e; }
+.say.good b { color: #1a7f37; }
+
+/* Checklist two columns */
+.ck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 24px; }
+.ck-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+
+/* Assignment */
+.hw { background: var(--surface); border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.hw h3 { font-size: clamp(1rem, 1.4vw, 1.25rem); font-weight: 700; color: var(--dark); }
+.hw-row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: clamp(.8rem, 1.05vw, .95rem); line-height: 1.6; color: var(--dark); }
+.hw-row em { font-style: normal; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .06em; padding-top: 3px; }
+.res-mini { display: flex; flex-direction: column; gap: 10px; }
+.res-mini .res-card { padding: 16px 18px; gap: 6px; border-radius: 14px; }
+.res-mini .res-title { font-size: clamp(.92rem, 1.2vw, 1.05rem); }
+.res-mini .res-desc { font-size: clamp(.74rem, .95vw, .86rem); }
+
+/* Critique scorecard */
+.sc-table td { font-size: clamp(.7rem, .92vw, .84rem); }
+.sc-table .pts { display: block; font-size: 10px; font-weight: 700; color: var(--accent); margin-top: 2px; }
+.sc-table .en { display: block; font-size: 10px; color: var(--muted); font-style: italic; margin-top: 2px; }
+.sc-table td:nth-child(4) { color: #9a3412; }
+
+/* Project card bad / good */
+.pj { width: 300px; background: #fff; color: #111827; flex-shrink: 0; }
+.pj .av { width: 22px; height: 22px; border-radius: 50%; background: #E0E7FF; color: #4338CA; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pj.bad { border: 1px solid #9CA3AF; border-radius: 4px; padding: 8px; }
+.pj.bad .r { border-bottom: 1px solid #D1D5DB; padding: 6px 0; font-size: 14px; }
+.pj.bad .ttl { font-size: 16px; font-weight: 600; }
+.pj.bad .tag { display: inline-block; border-radius: 20px; background: #DBEAFE; color: #1D4ED8; font-size: 12px; padding: 2px 10px; }
+.pj.bad .btns { display: flex; gap: 4px; padding-top: 6px; }
+.pj.bad .btns span { height: 24px; border-radius: 8px; color: #fff; font-size: 12px; font-weight: 600; padding: 0 10px; display: flex; align-items: center; }
+.pj.good { border: 1px solid #E5E7EB; border-radius: 12px; padding: 24px; display: flex; flex-direction: column; box-shadow: 0 6px 20px rgba(17,24,39,.06); }
+.pj-head { display: flex; justify-content: space-between; align-items: flex-start; }
+.pj.good .ttl { font-size: 19px; font-weight: 600; color: #111827; letter-spacing: -.01em; }
+.pj.good .tag { font-size: 12px; font-weight: 600; color: #1D4ED8; background: #EFF6FF; border-radius: 6px; padding: 2px 8px; }
+.pj .more { width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #6B7280; font-size: 18px; margin: -6px -8px 0 0; }
+.pj-info { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 13px; color: #6B7280; }
+.pj-info > span { display: flex; align-items: center; gap: 8px; }
+.pj-prog { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.pj-prog b { font-size: 13px; font-weight: 600; color: #111827; font-variant-numeric: tabular-nums; }
+.pj-bar { flex: 1; height: 6px; border-radius: 3px; background: #E5E7EB; overflow: hidden; }
+.pj-bar i { display: block; height: 100%; background: #2563EB; border-radius: 3px; }
+.pj-act { display: flex; gap: 8px; margin-top: 24px; }
+.pj-act span { height: 36px; padding: 0 16px; border-radius: 6px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; }
+.pj-act .p { background: #2563EB; color: #fff; }
+.pj-act .s { color: #374151; box-shadow: inset 0 0 0 1px #D1D5DB; }
+
+@media (max-width: 768px) {
+  .pj { width: 100%; max-width: 320px; }
+  .fid, .cp-grid, .dir-row { grid-template-columns: 1fr 1fr; }
+  .anat { flex-direction: column; }
+  .sq-wrap, .st-row, .ck-grid { grid-template-columns: 1fr; }
+  .tl { grid-template-columns: 1fr 1fr; gap: 16px 0; }
+  .json-flow { grid-template-columns: 1fr; }
+  .json-flow .flow-arrow { transform: rotate(90deg); justify-self: center; }
+  .ph { align-self: center; }
+}
+</style>
 </head>
 <body>
-  <section class="slide">
-    <span class="tag">單元 10</span>
-    <h1>主要頁面 UI 設計實作（含 AI 輔助）</h1>
-    <p>UI 設計實作課程｜Figma × UX 原則 × AI 整合</p>
-  </section>
-  <section class="slide">
-    <span class="slide-number">02</span>
-    <h2>本堂課目標</h2>
-    <p>（內容待補充）</p>
-  </section>
-  <section class="slide">
-    <span class="slide-number">03</span>
-    <h2>課程內容</h2>
-    <p>（內容待補充）</p>
-  </section>
-  <section class="slide">
-    <span class="slide-number">04</span>
-    <h2>課程內容</h2>
-    <p>（內容待補充）</p>
-  </section>
-  <section class="slide">
-    <span class="slide-number">05</span>
-    <h2>本堂小結</h2>
-    <p>（內容待補充）</p>
-  </section>
+
+<div id="prog"></div>
+
+<div id="deck">
+
+  <!-- ─── Cover ─────────────────── -->
+  <div class="slide active">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">01 / 29</span>
+    </div>
+    <div class="slide-body">
+      <div class="cover-eyebrow">UI 設計實作課程 · 2026</div>
+      <h1 class="cover-title">主要頁面<br>UI 設計實作</h1>
+      <p class="cover-sub">Wireframe → High-Fidelity · Core Pages · AI-Assisted Content<br>整合流程、易用性原則與元件規範，完成核心頁面的高保真設計</p>
+      <div class="cover-meta">
+        <span>3 小時</span>
+        <span class="meta-dot"></span>
+        <span>29 張投影片</span>
+        <span class="meta-dot"></span>
+        <span>對應練習 10</span>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── 課程大綱 ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">02 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Agenda</p>
+      <h1>課程大綱</h1>
+      <div class="agenda-grid four">
+        <div class="agenda-card">
+          <span class="a-step">Part 1</span>
+          <span class="a-time">從線框到高保真<br>Lo-fi → Hi-fi</span>
+          <span class="a-desc">保真度光譜、升級五步驟、用視覺層級決定誰是主角</span>
+        </div>
+        <div class="agenda-card">
+          <span class="a-step">Part 2</span>
+          <span class="a-time">核心頁面拆解<br>Core Pages</span>
+          <span class="a-desc">首頁、列表頁、表單頁的任務，卡片解剖與真實內容壓力測試</span>
+        </div>
+        <div class="agenda-card">
+          <span class="a-step">Part 3</span>
+          <span class="a-time">AI 輔助設計<br>AI-Assisted Design</span>
+          <span class="a-desc">文案、假資料、風格提案、設計審查四組可直接複製的提示詞</span>
+        </div>
+        <div class="agenda-card">
+          <span class="a-step">Part 4</span>
+          <span class="a-time">資源與實作節奏<br>Kits &amp; Workflow</span>
+          <span class="a-desc">UI Kit、時間盒、設計說明，以及用五項指標互評與改造練習</span>
+        </div>
+      </div>
+      <div class="quote-block" style="margin-top:22px">
+        這堂課要交出的成果：<strong>1–2 個核心頁面的高保真設計稿</strong>，以及一份說得出「為什麼這樣設計」的設計說明。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── 核心觀念 ──────────────── -->
+  <div class="slide dark">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">03 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Mindset</p>
+      <h1>整合前九單元<br>完成核心頁面設計</h1>
+      <div class="divider"></div>
+      <h2>高保真設計稿需要同時處理<strong>流程、易用性、視覺與元件規範</strong>，而不只是為線框稿加上色彩。</h2>
+      <ul class="blist plain" style="margin-top:24px">
+        <li><span><span class="hl">結構</span>：沿用練習 9 的 User Flow 與 Wireframe，頁面目的與流程已確定</span></li>
+        <li><span><span class="hl">判斷依據</span>：Unit 06–08 的易用性原則、完形心理學、版面與色彩</span></li>
+        <li><span><span class="hl">設計素材</span>：Unit 09 的 Tokens、文字樣式與元件庫，避免重複繪製</span></li>
+        <li><span><span class="hl">效率</span>來自 AI：以 AI 產生文案、假資料與風格參考，再由設計者篩選與修正</span></li>
+      </ul>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PART 1 · LO-FI → HI-FI ═══════════ -->
+  <div class="slide dark">
+    <div class="bg-n">1</div>
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">04 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 1 · From Wireframe to High-Fidelity</p>
+      <h1>從線框稿到高保真<br>分階段提升保真度</h1>
+      <div class="divider"></div>
+      <h2>依序處理結構、層級、元件、內容與視覺。<strong>先在灰階下確認版面與層級，再套用色彩</strong>。</h2>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Fidelity spectrum ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">05 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Hi-fi 01 · Fidelity</span>
+      <h1>保真度光譜：每一階段回答不同問題</h1>
+      <div class="fid">
+        <div class="fid-card">
+          <div class="fid-vis">
+            <svg viewBox="0 0 160 92" width="100%" height="100%" fill="none" stroke="#8e8e93" stroke-width="1.6" stroke-linecap="round">
+              <path d="M6 10c30-2 70 1 148-1"/><path d="M8 22c20 1 40-1 58 0"/>
+              <path d="M7 34c18-1 33 1 44 0M7 34c-1 10 1 22 0 30M51 34c1 10-1 20 0 30M7 64c15 1 30-1 44 0M7 34l44 30M51 34 7 64"/>
+              <path d="M62 38c30 0 60 1 90-1M62 48c22 1 44-1 70 0M62 58c16 0 30 1 46 0"/>
+              <path d="M110 76c8-1 30 1 40 0 1 4-1 8 0 11-12 1-28-1-40 0-1-4 1-8 0-11z"/>
+            </svg>
+          </div>
+          <span class="fid-k">Sketch</span>
+          <span class="fid-t">草圖</span>
+          <span class="fid-d">回答<b>「要有哪些東西？」</b>紙筆、白板，5 分鐘畫 10 個版本。</span>
+        </div>
+        <div class="fid-card">
+          <div class="fid-vis">
+            <div class="wf-box" style="height:8px;width:100%"></div>
+            <div class="wf-box" style="height:10px;width:55%;background:#c7c7cc"></div>
+            <div style="display:flex;gap:6px;flex:1">
+              <div class="wf-img" style="width:42%"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:5px;padding-top:2px"><div class="wf-box" style="height:7px"></div><div class="wf-box" style="height:7px;width:70%"></div><div class="wf-box" style="height:14px;width:50%;margin-top:auto;background:#aeaeb2"></div></div>
+            </div>
+          </div>
+          <span class="fid-k">Wireframe</span>
+          <span class="fid-t">線框稿</span>
+          <span class="fid-d">回答<b>「放在哪裡？」</b>灰階、方框，專注資訊架構與流程。</span>
+        </div>
+        <div class="fid-card now">
+          <span class="fid-now">今天在這裡</span>
+          <div class="fid-vis cn" style="color:#0F172A">
+            <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:10px;color:#0F766E">週末去哪</b><i style="display:block;width:12px;height:12px;border-radius:50%;background:#F59E0B"></i></div>
+            <b style="font-size:12px;line-height:1.2">這個週末，去哪走走？</b>
+            <div style="display:flex;gap:6px;flex:1">
+              <div class="g1" style="width:42%;border-radius:6px"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:9px">華山週末選物市集</b><span style="font-size:8px;color:#64748B">12/6（六）· 華山</span><span style="margin-top:auto;align-self:flex-start;font-size:8px;font-weight:700;color:#fff;background:#0F766E;padding:2px 6px;border-radius:4px">立即報名</span></div>
+            </div>
+          </div>
+          <span class="fid-k">Mockup / Hi-fi</span>
+          <span class="fid-t">高保真視覺稿</span>
+          <span class="fid-d">回答<b>「長什麼樣子？」</b>真實內容、色彩、字體、元件。</span>
+        </div>
+        <div class="fid-card">
+          <div class="fid-vis cn" style="color:#0F172A">
+            <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:10px;color:#0F766E">週末去哪</b><i style="display:block;width:12px;height:12px;border-radius:50%;background:#F59E0B"></i></div>
+            <b style="font-size:12px;line-height:1.2">這個週末，去哪走走？</b>
+            <div style="display:flex;gap:6px;flex:1">
+              <div class="g1" style="width:42%;border-radius:6px"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:9px">華山週末選物市集</b><span style="font-size:8px;color:#64748B">12/6（六）· 華山</span><span style="margin-top:auto;align-self:flex-start;font-size:8px;font-weight:700;color:#fff;background:#0F766E;padding:2px 6px;border-radius:4px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #7b61ff">立即報名</span></div>
+            </div>
+            <span class="hot-arrow" style="right:10px;bottom:10px">↖</span>
+          </div>
+          <span class="fid-k">Prototype</span>
+          <span class="fid-t">互動原型</span>
+          <span class="fid-d">回答<b>「用起來順不順？」</b>連結頁面，拿去給人測試。</span>
+        </div>
+      </div>
+      <div class="quote-block">
+        保真度越高，修改成本越高。<strong>結構與流程問題應在線框階段解決</strong>，避免進入高保真後才發現缺少頁面或流程斷點。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Five steps + toggle ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">06 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Hi-fi 02 · Five Steps</span>
+      <h1>高保真升級的五個步驟</h1>
+      <div class="viz-row" style="grid-template-columns:auto 1fr;gap:36px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:12px;align-items:center" data-show="hi" class="fi-demo">
+          <div class="seg"><button data-to="lo">Wireframe</button><button data-to="hi" class="on">High-Fidelity</button></div>
+          <!-- Lo-fi -->
+          <div class="ph lo" data-v="lo">
+            <div class="ph-screen">
+              <div class="ph-top"><div class="bx" style="width:58px;height:12px"></div><div class="bx" style="width:22px;height:22px;border-radius:50%"></div></div>
+              <div class="bx" style="height:16px;width:90%;background:#c7c7cc"></div>
+              <div class="bx" style="height:8px;width:70%;margin-top:-4px"></div>
+              <div class="bx o" style="height:30px;display:flex;align-items:center;padding-left:8px"><span class="lb">[搜尋]</span></div>
+              <div style="display:flex;gap:5px"><div class="bx pill" style="background:#aeaeb2"></div><div class="bx pill"></div><div class="bx pill"></div><div class="bx pill"></div></div>
+              <div style="display:flex;justify-content:space-between"><span class="lb">區塊標題</span><span class="lb">連結</span></div>
+              <div class="ev"><div class="wf-img" style="width:64px;height:64px;border-radius:6px"></div><div class="ev-body"><div class="bx" style="height:8px;width:34px"></div><div class="bx" style="height:10px"></div><div class="bx" style="height:7px;width:70%"></div><div class="bx" style="height:9px;width:40%;margin-top:auto;background:#c7c7cc"></div></div></div>
+              <div class="ev"><div class="wf-img" style="width:64px;height:64px;border-radius:6px"></div><div class="ev-body"><div class="bx" style="height:8px;width:34px"></div><div class="bx" style="height:10px"></div><div class="bx" style="height:7px;width:70%"></div><div class="bx" style="height:9px;width:40%;margin-top:auto;background:#c7c7cc"></div></div></div>
+              <div class="ev"><div class="wf-img" style="width:64px;height:64px;border-radius:6px"></div><div class="ev-body"><div class="bx" style="height:8px;width:34px"></div><div class="bx" style="height:10px"></div><div class="bx" style="height:7px;width:70%"></div></div></div>
+            </div>
+          </div>
+          <!-- Hi-fi -->
+          <div class="ph cn" data-v="hi">
+            <div class="ph-screen">
+              <div class="ph-top"><span class="ph-logo">週末去哪</span><span class="ph-av"></span></div>
+              <div class="ph-h">這個週末，<br>去哪走走？</div>
+              <div class="ph-sub">台北本週 128 場市集、展覽與手作課</div>
+              <div class="ph-search"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>搜尋市集、展覽、課程</div>
+              <div class="ph-chips"><span class="on">全部</span><span>市集</span><span>展覽</span><span>手作</span></div>
+              <div class="ph-sec">本週熱門<a href="#" onclick="return false">看全部</a></div>
+              <div class="ev"><div class="ev-img g1"></div><div class="ev-body"><span class="ev-tag">市集</span><span class="ev-title">華山週末選物市集</span><span class="ev-meta">12/6（六）· 華山文創園區</span><span class="ev-price">免費入場</span></div></div>
+              <div class="ev"><div class="ev-img g2"></div><div class="ev-body"><span class="ev-tag" style="color:#B45309;background:#FEF3C7">手作</span><span class="ev-title">手沖咖啡入門小班課</span><span class="ev-meta">12/7（日）· 大稻埕</span><span class="ev-price">NT$ 850</span></div></div>
+              <div class="ev"><div class="ev-img g3"></div><div class="ev-body"><span class="ev-tag" style="color:#6D28D9;background:#EDE9FE">展覽</span><span class="ev-title">光影互動藝術展</span><span class="ev-meta">即日起 – 1/31 · 松菸</span></div></div>
+            </div>
+          </div>
+        </div>
+        <ol class="steps">
+          <li><div><b>鎖骨架</b><span>對齊練習 9 的 Wireframe，確認網格與 Auto Layout。此步驟完成後，區塊配置不再大幅調整。</span></div></li>
+          <li><div><b>定層級</b><span>套用 Unit 09 的文字樣式（Heading / Body / Caption），此階段維持灰階。</span></div></li>
+          <li><div><b>換元件</b><span>以元件庫的 Button、Input、Card 實例取代灰色區塊，不另行繪製。</span></div></li>
+          <li><div><b>填內容</b><span>置入真實文案、圖片與數據，初稿可由 AI 產生（見 Part 3）。</span></div></li>
+          <li><div><b>上視覺</b><span>套用色彩 Token，再加入圖片、Icon、圓角與陰影，作為最後階段處理。</span></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Visual hierarchy / squint ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">07 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Hi-fi 03 · Hierarchy</span>
+      <h1>視覺層級：單一主要行動</h1>
+      <div class="viz-row wide-left" style="margin-top:22px">
+        <div class="viz">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <span class="viz-label">瞇眼測試（Squint Test）：模糊後還看得出重點嗎？</span>
+            <div class="seg"><button class="on" data-sq="0">正常</button><button data-sq="1">瞇眼看</button></div>
+          </div>
+          <div class="sq-wrap cn">
+            <div class="sq bad">
+              <span class="viz-label bad" style="filter:none">✕ 每個都想強調</span>
+              <span class="t" style="color:#cf222e">限時優惠！</span>
+              <span class="t">手沖咖啡入門小班課</span>
+              <span class="s">12/7（日）14:00 · 大稻埕 · 名額有限</span>
+              <div class="row"><span class="b" style="background:#0F766E;color:#fff">立即報名</span><span class="b" style="background:#F59E0B;color:#fff">加入收藏</span><span class="b" style="background:#6D28D9;color:#fff">分享</span></div>
+            </div>
+            <div class="sq good">
+              <span class="viz-label good">✓ 層級清楚</span>
+              <span class="ev-tag" style="font-size:10px">剩 3 個名額</span>
+              <span class="t">手沖咖啡入門小班課</span>
+              <span class="s">12/7（日）14:00 · 大稻埕</span>
+              <div class="row"><span class="b" style="background:#0F766E;color:#fff">立即報名</span><span class="b" style="color:#0F766E;border:1.5px solid #0F766E;padding:6.5px 12.5px">加入收藏</span><span class="b" style="color:#64748B">分享</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:14px">
+          <ul class="note-list">
+            <li><span class="hl">先確認頁面的主要任務</span>：對應的動作即為主要行動，使用唯一的品牌色按鈕。</li>
+            <li><span class="hl">其他按鈕依重要性降級</span>：次要動作使用外框（Secondary），再次要使用純文字（Ghost / Link）。</li>
+            <li>建立層級的手段：<span class="hl">大小、字重、顏色、留白、位置</span>。通常組合兩種即可，不需同時使用。</li>
+            <li>模糊後最先被注意到的元素，應與頁面的主要任務一致。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Part 1 pitfalls ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">08 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 1 · 新手常見地雷</p>
+      <h1>升級高保真：這些先避開</h1>
+      <div class="pit-grid">
+        <div class="pit">
+          <span class="pit-x">骨架還沒定，就先挑顏色、找插圖</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕ 第一小時</span>
+              <div class="sw-row" style="margin-top:6px"><span class="sw sm"><i style="background:#0F766E"></i></span><span class="sw sm"><i style="background:#2563EB"></i></span><span class="sw sm"><i style="background:#F59E0B"></i></span><span class="sw sm"><i style="background:#DB2777"></i></span></div>
+              <span class="pd-cap" style="margin-top:10px">反覆調整配色，版面尚未確定</span>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓ 第一小時</span>
+              <div class="pd-stack" style="margin-top:4px"><span class="ln t"></span><span class="ln s"></span><span class="pd-btn"></span><span class="ln xs"></span></div>
+              <span class="pd-cap" style="margin-top:10px">灰階定好層級再上色</span>
+            </div>
+          </div>
+          <span class="pit-fix"><span>採用灰階優先（Grayscale First）。灰階下層級清楚，上色後才會成立；灰階下層級混亂，色彩無法彌補。</span></span>
+        </div>
+        <div class="pit">
+          <span class="pit-x">每個區塊都放一顆主色按鈕</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕</span>
+              <div class="pd-ui" style="margin-top:4px"><span class="ln t"></span><div class="pd-ui-btns"><span style="background:#0F766E">報名</span></div><span class="ln s"></span><div class="pd-ui-btns"><span style="background:#0F766E">收藏</span></div><div class="pd-ui-btns"><span style="background:#0F766E">分享</span></div></div>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓</span>
+              <div class="pd-ui" style="margin-top:4px"><span class="ln t"></span><div class="pd-ui-btns"><span style="background:#0F766E">報名</span></div><span class="ln s"></span><div class="pd-ui-btns"><span style="background:#fff;color:#0F766E;box-shadow:inset 0 0 0 1.5px #0F766E">收藏</span></div><div class="pd-ui-btns"><span style="background:transparent;color:#64748B">分享</span></div></div>
+            </div>
+          </div>
+          <span class="pit-fix"><span>一個畫面一顆 Primary。其他動作依重要程度用 Secondary、Ghost 或文字連結。</span></span>
+        </div>
+        <div class="pit">
+          <span class="pit-x">重新手畫元件，數值全部寫死</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕ 右側面板</span>
+              <div class="insp" style="margin-top:4px"><span class="insp-k">Fill</span><span class="insp-row"><i style="background:#107a70"></i><span>107A70</span></span><span class="insp-k">Font</span><span class="insp-row"><span>15 · Medium</span></span></div>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓ 右側面板</span>
+              <div class="insp" style="margin-top:4px"><span class="insp-k">Fill</span><span class="insp-row"><i style="background:#0F766E"></i><span>btn-primary-bg</span></span><span class="insp-k">Font</span><span class="insp-row"><span>Body/Medium</span></span></div>
+            </div>
+          </div>
+          <span class="pit-fix"><span>使用 Unit 09 範本或自建元件庫的實例，色彩與字級皆綁定 Variables 與文字樣式。</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PART 2 · CORE PAGES ═══════════ -->
+  <div class="slide dark">
+    <div class="bg-n">2</div>
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">09 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 2 · Core Pages</p>
+      <h1>核心頁面設計<br>以頁面任務決定內容</h1>
+      <div class="divider"></div>
+      <h2>先定義使用者在該頁要完成的任務，再決定<strong>資訊的優先順序與呈現方式</strong>。</h2>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Three core pages ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">10 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Pages 01 · Page Types</span>
+      <h1>三種最常見的核心頁面</h1>
+      <div class="cp-grid">
+        <div class="cp">
+          <div class="cp-vis">
+            <div class="wf-box" style="height:8px;width:100%"></div>
+            <div class="wf-box" style="height:14px;width:75%;background:#0F766E;opacity:.85"></div>
+            <div class="wf-box" style="height:7px;width:55%"></div>
+            <div class="wf-box" style="height:14px;width:34%;background:#0F766E"></div>
+            <div style="display:flex;gap:5px;margin-top:auto"><div class="wf-img" style="flex:1;height:30px"></div><div class="wf-img" style="flex:1;height:30px"></div><div class="wf-img" style="flex:1;height:30px"></div></div>
+          </div>
+          <h3>首頁 Home</h3>
+          <div class="cp-row"><em>任務</em><span>讓使用者在 3 秒內理解產品用途與價值，並找到下一步。</span></div>
+          <div class="cp-row"><em>必備</em><span>價值主張標題、主要 CTA、精選內容入口</span></div>
+          <div class="cp-row"><em>注意</em><span>首頁的角色是分流，而非列出所有功能的目錄。</span></div>
+        </div>
+        <div class="cp">
+          <div class="cp-vis">
+            <div class="wf-box" style="height:14px;width:100%;background:#fff;border:1.5px solid #d1d1d6"></div>
+            <div style="display:flex;gap:4px"><div class="wf-box" style="height:9px;width:28px;background:#0F766E"></div><div class="wf-box" style="height:9px;width:28px"></div><div class="wf-box" style="height:9px;width:28px"></div></div>
+            <div style="display:flex;gap:6px"><div class="wf-img" style="width:30px;height:24px"></div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div class="wf-box" style="height:6px"></div><div class="wf-box" style="height:6px;width:50%"></div></div></div>
+            <div style="display:flex;gap:6px"><div class="wf-img" style="width:30px;height:24px"></div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div class="wf-box" style="height:6px"></div><div class="wf-box" style="height:6px;width:50%"></div></div></div>
+            <div style="display:flex;gap:6px"><div class="wf-img" style="width:30px;height:24px"></div><div style="flex:1;display:flex;flex-direction:column;gap:4px"><div class="wf-box" style="height:6px"></div><div class="wf-box" style="height:6px;width:50%"></div></div></div>
+          </div>
+          <h3>列表頁 List</h3>
+          <div class="cp-row"><em>任務</em><span>支援快速掃讀與比較，協助使用者選出目標項目。</span></div>
+          <div class="cp-row"><em>必備</em><span>搜尋或篩選、格式一致的卡片、結果數量</span></div>
+          <div class="cp-row"><em>注意</em><span>卡片只呈現決策所需的資訊，其餘留在細節頁。</span></div>
+        </div>
+        <div class="cp">
+          <div class="cp-vis">
+            <div class="wf-box" style="height:12px;width:50%;background:#c7c7cc"></div>
+            <div class="wf-box" style="height:6px;width:24%;margin-top:4px"></div>
+            <div class="wf-box" style="height:16px;width:100%;background:#fff;border:1.5px solid #d1d1d6"></div>
+            <div class="wf-box" style="height:6px;width:24%"></div>
+            <div class="wf-box" style="height:16px;width:100%;background:#fff;border:1.5px solid #d1d1d6"></div>
+            <div class="wf-box" style="height:16px;width:100%;background:#0F766E;margin-top:auto"></div>
+          </div>
+          <h3>表單頁 Form</h3>
+          <div class="cp-row"><em>任務</em><span>讓使用者順利、正確地完成填寫並送出。</span></div>
+          <div class="cp-row"><em>必備</em><span>欄位標籤、輸入提示、錯誤訊息位置、送出按鈕</span></div>
+          <div class="cp-row"><em>注意</em><span>欄位數量以必要為限；登入頁同樣屬於表單頁。</span></div>
+        </div>
+      </div>
+      <div class="quote-block">
+        練習 10 建議從練習 9 的 Wireframe 中，選擇<strong>使用者停留時間最長</strong>的 1–2 頁，例如首頁 ＋ 列表頁，或列表頁 ＋ 表單頁。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Card anatomy ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">11 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Pages 02 · Card Anatomy</span>
+      <h1>卡片結構：列表頁的資訊單元</h1>
+      <div class="viz-row" style="grid-template-columns:auto 1fr;gap:40px;margin-top:26px;align-items:center">
+        <div class="anat">
+          <div class="acard cn">
+            <div class="acard-img g2">
+              <span class="mk" style="left:10px;top:10px">1</span>
+              <span class="ev-tag" style="position:absolute;left:34px;top:10px;font-size:10px;color:#B45309;background:#FEF3C7">手作</span>
+              <span class="mk" style="left:76px;top:10px">2</span>
+            </div>
+            <div class="acard-b">
+              <div style="display:flex;gap:6px;align-items:flex-start"><span class="acard-t">手沖咖啡入門小班課：從選豆到萃取</span><span class="mk mk-rel" style="margin-top:2px">3</span></div>
+              <div class="acard-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>12/7（日）14:00<span class="mk mk-rel" style="margin-left:4px">4</span></div>
+              <div class="acard-m"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748B" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>大稻埕 · 迪化街一段</div>
+              <div class="acard-f">
+                <span style="display:flex;align-items:center;gap:6px"><span class="acard-p">NT$ 850</span><span class="mk mk-rel">5</span></span>
+                <span style="display:flex;align-items:center;gap:6px"><span class="mk mk-rel">6</span><span class="acard-s">剩 3 位</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <ul class="legend">
+            <li><span class="mk">1</span><span><b>圖片</b> <span class="d">固定比例（16:9 或 4:3），所有卡片一致，維持列表整齊。</span></span></li>
+            <li><span class="mk">2</span><span><b>分類標籤</b> <span class="d">輔助掃讀，顏色與分類一對一對應，不任意變更。</span></span></li>
+            <li><span class="mk">3</span><span><b>標題</b> <span class="d">卡片中字級最大的元素，最多 2 行，超出即截斷。</span></span></li>
+            <li><span class="mk">4</span><span><b>次要資訊</b> <span class="d">日期、地點搭配 Icon，字級與色階各降一級。</span></span></li>
+            <li><span class="mk">5</span><span><b>關鍵數字</b> <span class="d">價格等需比較的數字，使用等寬數字對齊。</span></span></li>
+            <li><span class="mk">6</span><span><b>狀態</b> <span class="d">影響決策的狀態（剩餘名額、已額滿）需清楚可見。</span></span></li>
+          </ul>
+          <p class="note">取捨原則：<span class="hl">僅保留使用者點擊前需要比較的資訊</span>，其餘放在細節頁。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Stress test ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">12 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Pages 03 · Real Content</span>
+      <h1>以真實內容進行壓力測試</h1>
+      <div class="viz-row wide-left" style="margin-top:22px">
+        <div class="viz st-demo" data-show="ideal">
+          <div class="seg"><button class="on" data-to="ideal">理想資料</button><button data-to="broken">真實資料：沒處理</button><button data-to="fixed">真實資料：處理後</button></div>
+          <!-- ideal -->
+          <div class="st-row cn" data-v="ideal">
+            <div class="sc"><div class="sc-img g1"></div><div class="sc-b"><span class="sc-t">華山週末選物市集</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p">NT$ 100</span><span class="sc-btn">報名</span></div></div></div>
+            <div class="sc"><div class="sc-img g2"></div><div class="sc-b"><span class="sc-t">手沖咖啡入門小班課</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 850</span><span class="sc-btn">報名</span></div></div></div>
+          </div>
+          <!-- broken -->
+          <div class="st-row cn" data-v="broken">
+            <div class="sc broken" style="overflow:visible"><div class="sc-img g1"><span class="flag" style="left:6px;top:6px">標題溢出</span></div><div class="sc-b"><span class="sc-t">2026 年末感謝祭・華山週末選物市集暨在地小農與文創品牌聯合快閃活動</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p">NT$ 0</span><span class="sc-btn">報名</span></div></div></div>
+            <div class="sc"><div class="sc-img" style="background:#F1F5F9"><span class="sc-broken-img">⊘<span>image.png</span></span><span class="flag" style="left:6px;top:6px">沒有圖片</span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn">報名</span></div><span class="flag" style="position:static;align-self:flex-start;margin-top:4px">已額滿卻還能報名</span></div></div>
+          </div>
+          <!-- fixed -->
+          <div class="st-row cn" data-v="fixed">
+            <div class="sc"><div class="sc-img g1"><span class="flag ok" style="left:6px;top:6px">最多 2 行</span></div><div class="sc-b"><span class="sc-t clamp">2026 年末感謝祭・華山週末選物市集暨在地小農與文創品牌聯合快閃活動</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p" style="color:#0F766E">免費</span><span class="sc-btn">報名</span></div></div></div>
+            <div class="sc"><div class="sc-img" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)"><span class="sc-fallback">🏺</span><span class="flag ok" style="left:6px;top:6px">分類預設圖</span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn off">已額滿</span></div></div></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
+          <p class="note">設計稿中的資料通常長度理想，真實資料則不一定。每種卡片至少測試以下情況：</p>
+          <ul class="note-list">
+            <li><span class="hl">超長與超短文字</span>：標題分別以 2 字與 40 字測試</li>
+            <li><span class="hl">沒有圖片</span>：準備分類預設圖或色塊，避免出現破圖</li>
+            <li><span class="hl">極端數字</span>：0 元的顯示方式、五位數金額是否換行</li>
+            <li><span class="hl">狀態改變</span>：額滿、已結束時，按鈕狀態需同步改變</li>
+          </ul>
+          <p class="note">Figma 做法：文字框設 <span class="tk">Fixed width</span>，在 Text 設定開啟 <span class="tk">Truncate text</span> 並設定最多行數。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PART 3 · AI ═══════════ -->
+  <div class="slide dark">
+    <div class="bg-n">3</div>
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">13 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 3 · AI-Assisted Design</p>
+      <h1>AI 輔助設計<br>內容生成與設計審查</h1>
+      <div class="divider"></div>
+      <h2>延續 Unit 02 的原則：<strong>決策由設計者負責，AI 用於擴展選項與加快產出</strong>。所有 AI 產出都需經過篩選與修正，才放入設計稿。</h2>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── AI division of labor ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">14 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">AI 01 · Division of Labor</span>
+      <h1>AI 與設計者的分工</h1>
+      <table class="dtable" style="margin-top:24px">
+        <thead><tr><th style="width:16%">工作</th><th style="width:40%">AI 可協助</th><th>設計者負責把關</th></tr></thead>
+        <tbody>
+          <tr><td>介面文案</td><td>一次產生多個版本的標題、按鈕、提示訊息</td><td>字數放不放得下、語氣是否一致、是否符合 Persona</td></tr>
+          <tr><td>假資料</td><td>產生大量、格式一致、帶有極端值的資料</td><td>內容是否合理、有沒有涵蓋邊界情況</td></tr>
+          <tr><td>風格靈感</td><td>提出不同方向的配色、字體、氛圍</td><td>選定一個方向，並轉成自己的 Tokens</td></tr>
+          <tr><td>圖片素材</td><td>生成插圖、情境照片、背景</td><td>風格一致、授權可用、不出現奇怪的文字或手指</td></tr>
+          <tr><td>設計審查</td><td>依原則清單找出可能的問題</td><td>判斷哪些建議成立，哪些不適用於專案情境</td></tr>
+          <tr><td>版面與流程</td><td style="color:var(--muted)">可提供參考，但不了解實際使用者與專案限制</td><td><strong>由設計者決定</strong>：已於練習 9 完成的設計判斷</td></tr>
+        </tbody>
+      </table>
+      <div class="quote-block">
+        以下四組提示詞可直接複製使用，<span style="color:#b45309;font-weight:600">黃色</span>部分請替換為個人專題的內容。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Prompt 1: UX copy ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">15 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">AI 02 · Prompt 1 · UX Writing</span>
+      <h1>介面文案：產生多個版本並篩選</h1>
+      <div class="viz-row" style="grid-template-columns:1.15fr .85fr;margin-top:22px">
+        <div class="pr">
+          <div class="pr-h"><span>提示詞 1 · 介面文案</span><button class="pr-copy">複製</button></div>
+<pre>你是一位熟悉繁體中文介面寫作的 UX Writer。
+我正在設計「<i>[產品名稱]</i>」的 <i>[頁面名稱]</i>，
+目標使用者是 <i>[Persona：年齡、身分、使用情境]</i>。
+這個頁面的主要任務是：<i>[使用者要完成的事]</i>。
+
+請產出以下文案，每項 3 個版本，並標註字數：
+1. 主標題（12 字以內）
+2. 副標題（30 字以內，說明好處，不要列功能）
+3. 主要按鈕（動詞開頭，6 字以內）
+4. 空狀態提示（告訴使用者下一步可以做什麼）
+
+語氣：<i>[親切／專業／活潑]</i>。
+避免「一站式」「全方位」「打造」這類空泛用語。</pre>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="out">
+            <span class="out-k">AI 回覆 → 篩選結果 · 主標題</span>
+            <div class="out-row pick"><span>這個週末，去哪走走？</span><span class="why ok">✓ 選用</span></div>
+            <div class="out-row"><span>發現城市裡的週末好去處</span><small>11 字 · 備用</small></div>
+            <div class="out-row drop"><span>一站式週末活動探索平台</span><span class="why no">空泛</span></div>
+          </div>
+          <ul class="note-list">
+            <li><span class="hl">明確限制字數</span>：未設限時 AI 產出通常偏長，置入按鈕容易破版。</li>
+            <li>置入 Figma 後，以實際尺寸確認是否換行。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Prompt 2: fake data ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">16 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">AI 03 · Prompt 2 · Mock Data</span>
+      <h1>假資料：涵蓋邊界情況</h1>
+      <div class="viz-row" style="grid-template-columns:1fr 1fr;margin-top:22px">
+        <div class="pr">
+          <div class="pr-h"><span>提示詞 2 · 假資料</span><button class="pr-copy">複製</button></div>
+<pre>請產生 8 筆「<i>[資料類型，例如：活動]</i>」的假資料，
+用於 Figma 設計稿，輸出 JSON 陣列。
+欄位：<i>[title、date、location、price、tag、seats_left]</i>
+
+規則：
+- 內容要像台灣的真實情境，不要出現「測試」「範例」
+- 標題長度要有差異：2 筆 6 字以內、2 筆 30 字以上
+- price 要包含 0（免費）與五位數金額
+- seats_left 要包含 0（已額滿）
+- 其中 1 筆的 tag 留空
+- 日期使用「12/6（六）」格式</pre>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="json-flow">
+<div class="code">[
+  { <span class="k">"title"</span>: <span class="s">"陶藝"</span>,
+    <span class="k">"price"</span>: <span class="s">12800</span>,
+    <span class="k">"seats_left"</span>: <span class="s">0</span> },
+  …
+]</div>
+            <span class="flow-arrow">→</span>
+            <div class="sc cn" style="max-width:170px"><div class="sc-img" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);height:60px"><span class="sc-fallback" style="font-size:18px">🏺</span></div><div class="sc-b"><span class="sc-t">陶藝</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn off">已額滿</span></div></div></div>
+          </div>
+          <ul class="note-list">
+            <li><span class="hl">極端值即壓力測試資料</span>：由 AI 產生可能造成破版的資料，提前驗證版面。</li>
+            <li>資料可手動貼入卡片，或使用 Figma 社群的資料填充插件（例如 JSON to Figma、Google Sheets Sync）批次套用至多張卡片。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Prompt 3: style & image ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">17 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">AI 04 · Prompt 3 · Style &amp; Imagery</span>
+      <h1>視覺風格與圖片生成</h1>
+      <div class="viz-row" style="grid-template-columns:1.1fr .9fr;margin-top:22px">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="pr pr-sm">
+            <div class="pr-h"><span>提示詞 3a · 風格方向</span><button class="pr-copy">複製</button></div>
+<pre>我在設計 <i>[產品類型]</i> 的首頁，品牌關鍵字是 <i>[3 個形容詞]</i>，
+目標使用者是 <i>[Persona]</i>。請給我 3 個不同方向的視覺風格，每個包含：
+1. 風格名稱與一句話描述
+2. 主色、輔色、強調色（HEX）與 60-30-10 使用比例
+3. 標題與內文字體建議（需支援繁體中文）
+4. 圓角、陰影、插圖或照片的風格
+5. 可以到 Dribbble 或 Mobbin 搜尋的參考關鍵字</pre>
+          </div>
+          <div class="pr pr-sm">
+            <div class="pr-h"><span>提示詞 3b · 圖片生成</span><button class="pr-copy">複製</button></div>
+<pre><i>[主題]</i> 的橫幅插圖，<i>[扁平插畫／3D／真實攝影]</i> 風格，
+主色 <i>[HEX]</i>，右側保留留白方便放標題，比例 16:9，畫面中不要出現文字。</pre>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="out">
+            <span class="out-k">AI 提出 3 個方向 → 選定 1 個</span>
+            <div class="dir-row">
+              <div class="dir" style="box-shadow:0 0 0 2px #1a7f37"><div class="dir-sw"><i style="flex:6;background:#F8FAFC"></i><i style="flex:3;background:#0F766E"></i><i style="flex:1;background:#F59E0B"></i></div><div class="dir-b"><b>✓ 清爽綠意</b><span>留白多、圓角大</span></div></div>
+              <div class="dir"><div class="dir-sw"><i style="flex:6;background:#1E1B4B"></i><i style="flex:3;background:#6D28D9"></i><i style="flex:1;background:#F472B6"></i></div><div class="dir-b"><b>夜間霓虹</b><span>深色、對比強</span></div></div>
+              <div class="dir"><div class="dir-sw"><i style="flex:6;background:#FFF7ED"></i><i style="flex:3;background:#C2410C"></i><i style="flex:1;background:#0F172A"></i></div><div class="dir-b"><b>手作溫度</b><span>暖色、紙感</span></div></div>
+            </div>
+          </div>
+          <ul class="note-list">
+            <li>選定後，<span class="hl">將色碼建立為 Unit 09 範本的 Primitive Tokens</span>，不直接套用色碼至圖層。</li>
+            <li>同一專題的圖片<span class="hl">沿用相同的風格描述</span>，維持品牌視覺一致。</li>
+            <li>確認生成工具的使用條款，公開作品集時特別留意授權。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Prompt 4: AI review ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">18 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">AI 05 · Prompt 4 · Design Review</span>
+      <h1>設計審查：以原則清單檢視</h1>
+      <div class="viz-row" style="grid-template-columns:1.1fr .9fr;margin-top:22px">
+        <div class="pr">
+          <div class="pr-h"><span>提示詞 4 · 設計審查（附上截圖）</span><button class="pr-copy">複製</button></div>
+<pre>附上我的 <i>[頁面名稱]</i> 設計截圖。
+這個頁面的主要任務是 <i>[任務]</i>，使用者是 <i>[Persona]</i>。
+
+請依照以下標準審查，列出最多 5 個問題，依嚴重度排序：
+- 尼爾森十大易用性原則
+- 視覺層級：第一眼會看到什麼？是不是主要任務？
+- 文字對比度與可讀性（WCAG AA）
+- 間距、對齊與元件用法是否一致
+
+每個問題請寫：位置 → 問題 → 違反的原則 → 具體修改建議。
+不需要稱讚，只列問題。</pre>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="out">
+            <span class="out-k">AI 回覆範例</span>
+            <div class="issue"><span class="sev h">高</span><span>「報名」與「收藏」都是實心主色按鈕<span class="d">視覺層級 → 收藏改為外框按鈕</span></span></div>
+            <div class="issue"><span class="sev m">中</span><span>卡片日期文字 #94A3B8 對比 2.6:1<span class="d">WCAG AA → 改用 #64748B（4.8:1）</span></span></div>
+            <div class="issue"><span class="sev l">低</span><span>篩選標籤與卡片間距 12px，其他區塊 24px<span class="d">一致性 → 統一為 spacing-6</span></span></div>
+          </div>
+          <ul class="note-list">
+            <li>需要完整檢查時，可使用課程提供的 <span class="hl">uiux-check Claude Skill</span>，依 Unit 06–08 的規則逐項審查。</li>
+            <li>AI 無法判斷互動與流程，<span class="hl">審查結果僅供參考，需由設計者判斷</span>。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Part 3 pitfalls ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">19 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 3 · 新手常見地雷</p>
+      <h1>AI 輔助：這些先避開</h1>
+      <div class="pit-grid">
+        <div class="pit">
+          <span class="pit-x">AI 文案直接貼上，沒有檢查長度與語氣</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕</span>
+              <div class="pd-ui-btns" style="margin-top:10px"><span style="background:#0F766E;font-size:8px;white-space:nowrap;overflow:hidden;padding:4px 4px">立即開始探索你的完美週末</span></div>
+              <span class="pd-cap">文字超出按鈕，語氣與其他頁面不一致</span>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓</span>
+              <div class="pd-ui-btns" style="margin-top:10px"><span style="background:#0F766E">立即報名</span></div>
+              <span class="pd-cap">動詞開頭、6 字以內</span>
+            </div>
+          </div>
+          <span class="pit-fix"><span>提示詞中先設定字數與語氣限制，置入 Figma 後以實際尺寸檢查。</span></span>
+        </div>
+        <div class="pit">
+          <span class="pit-x">假資料每一筆都長得一樣完美</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕</span>
+              <div class="pd-stack" style="margin-top:6px"><span class="ln t" style="width:70%"></span><span class="ln t" style="width:70%"></span><span class="ln t" style="width:70%"></span><span class="ln t" style="width:70%"></span></div>
+              <span class="pd-cap" style="margin-top:14px">上線後遇到長標題即破版</span>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓</span>
+              <div class="pd-stack" style="margin-top:6px"><span class="ln t" style="width:25%"></span><span class="ln t" style="width:100%"></span><span class="ln t" style="width:55%"></span><span class="ln t" style="width:88%"></span></div>
+              <span class="pd-cap" style="margin-top:14px">長短混合，提前發現問題</span>
+            </div>
+          </div>
+          <span class="pit-fix"><span>在提示詞中明確要求超長、超短、0、空值等極端資料。</span></span>
+        </div>
+        <div class="pit">
+          <span class="pit-x">每張 AI 圖片各是不同風格</span>
+          <div class="pit-demo">
+            <div class="pd bad"><span class="pd-tag">✕</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px"><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#5EEAD4,#0F766E)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#1E1B4B,#F472B6)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#78716C,#292524)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#FDE047,#DC2626)"></i></div>
+            </div>
+            <div class="pd good"><span class="pd-tag">✓</span>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px"><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#5EEAD4,#0F766E)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#99F6E4,#14B8A6)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#FDE68A,#F59E0B)"></i><i style="display:block;height:30px;border-radius:5px;background:linear-gradient(135deg,#CCFBF1,#0F766E)"></i></div>
+            </div>
+          </div>
+          <span class="pit-fix"><span>固定風格描述與主色並於每次生成時沿用；授權不明的圖片不放入公開作品集。</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PART 4 · KITS & WORKFLOW ═══════════ -->
+  <div class="slide dark">
+    <div class="bg-n">4</div>
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">20 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Part 4 · Kits &amp; Workflow</p>
+      <h1>設計資源與工作流程<br>在時限內完成設計稿</h1>
+      <div class="divider"></div>
+      <h2>依時間盒分配各階段工時，<strong>優先完成核心頁面的主要內容</strong>，再進行細節修整。</h2>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── UI Kits ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">21 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Workflow 01 · UI Kits</span>
+      <h1>UI Kit 的選用與整合</h1>
+      <div class="two-col" style="margin-top:26px">
+        <div class="viz">
+          <span class="viz-label">挑選時檢查這 5 點</span>
+          <ul class="checklist">
+            <li>授權允許個人或商業使用（看 Community 頁面的說明）</li>
+            <li>元件使用 Auto Layout 與 Variables 建構，而非靜態圖片</li>
+            <li>按鈕、輸入框有完整狀態（Hover、Disabled、Error）</li>
+            <li>替換為中文字體後版面不會錯位</li>
+            <li>最近一年內有更新</li>
+          </ul>
+        </div>
+        <div class="viz">
+          <span class="viz-label">使用方式</span>
+          <ol class="steps">
+            <li><div><b>Duplicate 到自己的草稿</b><span>於 Figma Community 開啟後複製一份，不直接修改原檔。</span></div></li>
+            <li><div><b>只拿需要的元件</b><span>僅將所需元件複製至專案檔案，例如日期選擇器、Tab Bar。</span></div></li>
+            <li><div><b>換成自己的 Tokens</b><span>色彩、字體、圓角改為綁定專案的 Variables，維持產品視覺一致。</span></div></li>
+          </ol>
+          <p class="note" style="margin-top:4px">常用來源：<span class="hl">Figma Community</span>（搜尋 UI Kit、Material 3、iOS）、<span class="hl">Mobbin</span>（真實 App 畫面參考），以及 Unit 09 的 Design System 範本。</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Timebox ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">22 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Workflow 02 · Timebox</span>
+      <h1>單一頁面的時間配置（2 小時）</h1>
+      <div class="tl">
+        <div class="tl-step"><div class="tl-bar" style="background:#c7c7cc"></div><span class="tl-time">0:00 – 0:15</span><span class="tl-t">對齊骨架</span><span class="tl-d">對照 Wireframe，確認頁面任務與主要行動。</span></div>
+        <div class="tl-step"><div class="tl-bar" style="background:#aeaeb2"></div><span class="tl-time">0:15 – 0:45</span><span class="tl-t">灰階高保真</span><span class="tl-d">套用文字樣式與元件，以灰階建立層級。</span></div>
+        <div class="tl-step"><div class="tl-bar" style="background:#7b61ff;opacity:.6"></div><span class="tl-time">0:45 – 1:05</span><span class="tl-t">填入內容</span><span class="tl-d">置入文案與假資料，同步進行壓力測試。</span><span class="tl-ai">AI 提示詞 1、2</span></div>
+        <div class="tl-step"><div class="tl-bar" style="background:#0F766E"></div><span class="tl-time">1:05 – 1:35</span><span class="tl-t">上視覺</span><span class="tl-d">套用色彩 Token、圖片、Icon、圓角與陰影。</span><span class="tl-ai">AI 提示詞 3</span></div>
+        <div class="tl-step"><div class="tl-bar" style="background:#7b61ff;opacity:.6"></div><span class="tl-time">1:35 – 1:50</span><span class="tl-t">審查修正</span><span class="tl-d">執行瞇眼測試、對比度檢查與 AI 審查，優先修正高嚴重度問題。</span><span class="tl-ai">AI 提示詞 4</span></div>
+        <div class="tl-step"><div class="tl-bar" style="background:var(--accent)"></div><span class="tl-time">1:50 – 2:00</span><span class="tl-t">寫設計說明</span><span class="tl-d">記錄設計決策與理由。</span></div>
+      </div>
+      <div class="two-col" style="margin-top:28px;gap:14px">
+        <div class="p-card"><span class="p-card-num">先做到 80%</span><span class="p-card-desc">優先讓所有頁面達到 80% 完成度，細節於 Unit 11 統一精修。</span></div>
+        <div class="p-card"><span class="p-card-num">以 Placeholder 維持進度</span><span class="p-card-desc">素材或文案停滯超過 10 分鐘時，先以灰框或 AI 草稿暫代，繼續後續步驟。</span></div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Design rationale ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">23 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Workflow 03 · Design Rationale</span>
+      <h1>設計說明：決策、理由與依據</h1>
+      <div class="viz-row" style="margin-top:24px">
+        <div class="docm">
+          <span class="docm-h">設計說明 · 活動列表頁</span>
+          <div class="docm-s"><em>頁面任務</em><span>讓使用者在 30 秒內找到這週想參加的活動。</span></div>
+          <div class="docm-s"><em>主要操作</em><span>篩選分類 → 比較卡片 → 點進活動細節。</span></div>
+          <div class="docm-s"><em>視覺決策</em><span>寫 3 條，每條包含「決策 ＋ 理由 ＋ 對應原則」。</span></div>
+          <div class="docm-s"><em>參考原則</em><span>Unit 06 易用性原則、Unit 07 完形與 Laws of UX、Unit 08 視覺基礎。</span></div>
+          <div class="docm-s"><em>AI 使用紀錄</em><span>使用的提示詞、AI 產出內容，以及採用或修改的部分。</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;justify-content:center">
+          <div class="say bad"><b>✕ 只描述畫面</b>主按鈕用綠色，因為比較好看。卡片有圓角。</div>
+          <div class="say good"><b>✓ 決策 ＋ 理由 ＋ 原則</b>「報名」是這頁唯一使用品牌色的按鈕，其他動作改為外框或文字，讓使用者第一眼就看到主要任務（視覺層級、Von Restorff 效應）。</div>
+          <div class="say good"><b>✓ 決策 ＋ 理由 ＋ 原則</b>卡片標題最多 2 行，價格使用等寬數字，讓列表在資料長短不一時仍然整齊、方便比較（一致性、相似性原則）。</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Critique scorecard ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">24 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Critique 01 · Scorecard</span>
+      <h1>互評檢核表（滿分 100）</h1>
+      <table class="dtable sc-table" style="margin-top:20px">
+        <thead><tr><th style="width:15%">評估維度</th><th style="width:17%">心理學 / 易用性依據</th><th>通過標準</th><th>常見扣分地雷（扣 5–10 分）</th></tr></thead>
+        <tbody>
+          <tr><td>1. 視覺信任感<span class="pts">20 分</span></td><td>美即易用效應<span class="en">Aesthetic-Usability</span></td><td>畫面對齊精準、圖片無變形、無過度厚重的預設投影，第一眼具備商業產品完整度。</td><td>元件邊緣未對齊（差 1–2px）、圖示風格不統一（線條與填色混用）、圖片解析度模糊。</td></tr>
+          <tr><td>2. 區塊與留白<span class="pts">20 分</span></td><td>格式塔接近性<span class="en">Law of Proximity</span></td><td>嚴格遵守 8pt Grid；群組內部間距（如 8px）明顯小於外部間距（如 24px），靠留白或微弱底色分組。</td><td>習慣用粗框線或大量分隔線把每個資訊框死，導致畫面擁擠、產生強烈壓迫感。</td></tr>
+          <tr><td>3. 資訊層級<span class="pts">20 分</span></td><td>希克定律<span class="en">Hick's Law</span></td><td>全頁不超過 4–5 種字級；透過字級、字重與色彩深淺引導視線，5 秒內能看出核心重點。</td><td>標題、副標與內文字級過於接近；單一畫面塞入過多亮色標籤，導致重點失焦。</td></tr>
+          <tr><td>4. 互動可點擊性<span class="pts">20 分</span></td><td>費茨定律 / 符擔性<span class="en">Fitts's Law</span></td><td>主要 CTA 具備足夠點擊熱區（手機端至少 <code>44×44pt</code>，桌面端高度至少 <code>36–40px</code>），按鈕間距 ≥ 8px。</td><td>可點擊元件太小、多個文字連結擠在一起易誤觸；或把純靜態標籤做得像按鈕。</td></tr>
+          <tr><td>5. 系統一致性<span class="pts">20 分</span></td><td>雅各布定律<span class="en">Jakob's Law</span></td><td>全頁共用同一套色票、圓角與間距規範；導覽列、返回鍵、表單互動符合主流產品操作直覺。</td><td>同一頁面出現 3 種以上不同圓角半徑、手動吸色導致相近灰階混亂、違反常識的按鈕擺位。</td></tr>
+        </tbody>
+      </table>
+      <div class="quote-block" style="margin-top:18px">
+        講評時不說「好不好看」「感覺怪怪的」，而是<strong>依五項指標打分，並寫出具體修改建議</strong>。
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Bad case: diagnose ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">25 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Critique 02 · Bad Case</span>
+      <h1>改造練習：問題診斷</h1>
+      <div class="viz-row" style="grid-template-columns:auto 1fr;gap:40px;margin-top:22px;align-items:center">
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+          <span class="viz-label">企業 SaaS · 專案進度卡片（Bad Case）</span>
+          <div class="pj bad cn">
+            <div class="r"><span class="ttl">官網改版 2.0</span></div>
+            <div class="r"><span class="tag">遠見科技</span></div>
+            <div class="r" style="display:flex;align-items:center;gap:6px"><span class="av">林</span>林雅婷</div>
+            <div class="r">截止日期：2026/12/20</div>
+            <div class="r">進度：68%</div>
+            <div class="btns"><span style="background:#2563EB">編輯</span><span style="background:#16A34A">匯出</span><span style="background:#DC2626">刪除</span></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="hw" style="padding:16px 18px;gap:8px">
+            <div class="hw-row"><em>情境</em><span>卡片內含 6 項資訊：專案名稱、客戶標籤、負責人頭像與姓名、截止日期、進度百分比、三個操作按鈕（編輯、匯出、刪除）。</span></div>
+            <div class="hw-row"><em>規則</em><span>限時 25 分鐘。<strong>不增加裝飾插畫</strong>，只靠排版與系統規範完成重構。Desktop 或 Mobile 皆可。</span></div>
+          </div>
+          <div class="dx" data-show="q">
+            <div class="seg" style="margin-bottom:10px"><button class="on" data-to="q">先自己診斷</button><button data-to="a">看 4 個缺陷</button></div>
+            <div data-v="q"><p class="note">對照上一頁的五項指標，找出這張卡片違反了哪 <span class="hl">4 個原則</span>，各寫一句原因。</p></div>
+            <ul class="legend" data-v="a">
+              <li><span class="mk" style="background:#cf222e">1</span><span><b>違反格式塔接近性</b> <span class="d">每個欄位之間都畫 1px 灰色實線，卡片內距只有 8px，文字緊貼邊框。</span></span></li>
+              <li><span class="mk" style="background:#cf222e">2</span><span><b>違反希克定律</b> <span class="d">專案名稱 16px、內文 14px，缺乏視覺階梯；三個按鈕都是高飽和實心色塊，搶走標題焦點。</span></span></li>
+              <li><span class="mk" style="background:#cf222e">3</span><span><b>違反費茨定律</b> <span class="d">按鈕高度只有 24px、彼此間距只有 4px，極易誤觸「刪除」。</span></span></li>
+              <li><span class="mk" style="background:#cf222e">4</span><span><b>違反一致性</b> <span class="d">標籤圓角 20px、卡片圓角 4px、按鈕圓角 8px，視覺語言破碎。</span></span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Bad case: refactor spec ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">26 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Critique 03 · Refactor</span>
+      <h1>改造練習：重構驗收規格</h1>
+      <div class="viz-row" style="grid-template-columns:auto 1fr;gap:40px;margin-top:22px;align-items:center">
+        <div class="pj good cn">
+          <div class="pj-head">
+            <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><span class="ttl">官網改版 2.0</span><span class="tag">遠見科技</span></div>
+            <span class="more" title="More">⋯</span>
+          </div>
+          <div class="pj-info">
+            <span><span class="av">林</span>林雅婷</span>
+            <span>截止 2026/12/20</span>
+          </div>
+          <div class="pj-prog"><div class="pj-bar"><i style="width:68%"></i></div><b>68%</b></div>
+          <div class="pj-act"><span class="p">編輯</span><span class="s">匯出</span></div>
+        </div>
+        <div class="two-col" style="margin-top:0;gap:12px">
+          <div class="p-card"><span class="p-card-num">01 · 減法結構</span><span class="p-card-desc">移除所有內部分隔線，改用 8pt 系統拉開間距：標題與標籤 <code class="tk">8px</code>、資訊區與按鈕區 <code class="tk">24px</code>、卡片內距統一 <code class="tk">20px</code> 或 <code class="tk">24px</code>。</span></div>
+          <div class="p-card"><span class="p-card-num">02 · 建立層級</span><span class="p-card-desc">專案名稱放大到 <code class="tk">18–20px SemiBold</code>（深黑 #111827）；日期、負責人降為 <code class="tk">13–14px Regular</code>（中灰 #6B7280）。</span></div>
+          <div class="p-card"><span class="p-card-num">03 · 按鈕降噪與熱區放大</span><span class="p-card-desc">「編輯」設為唯一主要按鈕（高 <code class="tk">36px</code>）；「匯出」降為外框或文字按鈕；「刪除」收進右上角 More（⋯）選單，或拉開安全距離。</span></div>
+          <div class="p-card"><span class="p-card-num">04 · 統一 Token</span><span class="p-card-desc">統一圓角系統，例如卡片 <code class="tk">12px</code>、按鈕與標籤 <code class="tk">6px</code>，建立明確的視覺秩序。</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Checklist ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">27 / 29</span>
+    </div>
+    <div class="slide-body">
+      <span class="layer-badge">Workflow 04 · Checklist</span>
+      <h1>交件前自我檢查</h1>
+      <h2>點選項目即可勾選，全部完成後再交件。</h2>
+      <div class="ck-grid">
+        <div>
+          <p class="ck-h">結構與層級</p>
+          <ul class="checklist">
+            <li>瞇眼測試後，視覺焦點與頁面主要任務一致</li>
+            <li>每個畫面只有一顆 Primary 按鈕</li>
+            <li>區塊都使用 Auto Layout，間距來自 8pt 系統</li>
+            <li>文字都套用文字樣式，色彩都綁 Variables</li>
+            <li>按鈕、輸入框都是元件實例，沒有 Detach</li>
+          </ul>
+        </div>
+        <div>
+          <p class="ck-h">內容與交付</p>
+          <ul class="checklist">
+            <li>沒有 Lorem ipsum 或「標題文字」這類佔位字</li>
+            <li>測過長標題、沒有圖片、0 元、已額滿等情況</li>
+            <li>內文與背景對比度達到 4.5:1</li>
+            <li>圖層與 Frame 都有清楚命名</li>
+            <li>附上 1 頁設計說明，含 AI 使用紀錄</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Summary ──────────────── -->
+  <div class="slide dark">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">28 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Summary</p>
+      <h1>本堂小結</h1>
+      <div class="divider"></div>
+      <ul class="blist" style="margin-top:20px">
+        <li data-n="Hi-fi">依序鎖骨架、定層級、換元件、填內容、上視覺；先灰階，顏色最後才加</li>
+        <li data-n="層級">每個畫面只設定一個主要行動，以瞇眼測試確認視覺焦點</li>
+        <li data-n="內容">用真實內容做壓力測試：長文字、沒圖片、極端數字、狀態改變</li>
+        <li data-n="AI">AI 用於產生文案、假資料、風格參考與審查建議，最終決策由設計者負責</li>
+        <li data-n="節奏">以時間盒分配工時，先完成核心內容；設計說明需寫出決策、理由與依據</li>
+        <li data-n="互評">依信任感、留白、層級、可點擊性、一致性五項指標打分，不用「好不好看」講評</li>
+      </ul>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+  <!-- ─── Assignment & resources ──────────────── -->
+  <div class="slide">
+    <div class="slide-head">
+      <span class="unit-pill">Unit 10</span>
+      <span class="slide-num">29 / 29</span>
+    </div>
+    <div class="slide-body">
+      <p class="overline">Practice · 課後練習</p>
+      <h1>練習 10：主要頁面 UI 設計</h1>
+      <div class="viz-row" style="grid-template-columns:1.1fr .9fr;margin-top:24px">
+        <div class="hw">
+          <h3>將練習 9 的 Wireframe 發展為高保真 UI</h3>
+          <div class="hw-row"><em>內容</em><span>選擇 1–2 個核心頁面（例如首頁、列表頁、登入或表單頁），依五個步驟完成高保真設計。</span></div>
+          <div class="hw-row"><em>AI</em><span>可使用 AI 產生文案、假資料與圖片，並經過篩選與調整。</span></div>
+          <div class="hw-row"><em>交件</em><span>Figma 1–2 個高保真頁面 ＋ 1 頁設計說明（含 AI 使用紀錄）。</span></div>
+          <div class="hw-row"><em>下一步</em><span>Unit 11 將接續設計次頁，以及空狀態、錯誤、載入等狀態頁。</span></div>
+        </div>
+        <div class="res-mini">
+          <a class="res-card" href="../Unit_09/figma-template.html" target="_blank" rel="noopener">
+            <span class="res-tag">Unit 09 · 範本</span>
+            <span class="res-title">Figma Design System 範本</span>
+            <span class="res-desc">套用現成的 Variables、文字樣式與元件，減少重複繪製。</span>
+          </a>
+          <a class="res-card" href="../skills/README.md" target="_blank" rel="noopener">
+            <span class="res-tag">Claude Skill</span>
+            <span class="res-title">uiux-check 設計審查</span>
+            <span class="res-desc">依 Unit 06–08 的規則審查設計稿，列出問題與修正建議。</span>
+          </a>
+          <a class="res-card" href="../Unit_02/prompt-guide.html" target="_blank" rel="noopener">
+            <span class="res-tag">Unit 02 · 提示詞</span>
+            <span class="res-title">設計思考 AI 提示詞</span>
+            <span class="res-desc">回顧 Persona 虛擬訪談，用於檢視文案語氣是否符合目標使用者。</span>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span class="course-label">UI 設計實作：Figma 與 UX 流程 × AI 設計整合</span>
+      <div class="dots"></div>
+    </div>
+  </div>
+
+</div><!-- /#deck -->
+
+<!-- Controls -->
+<div id="ctrls">
+  <button id="prev" aria-label="上一頁">&#8592;</button>
+  <button id="next" aria-label="下一頁">&#8594;</button>
+</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const ctrls  = document.getElementById('ctrls');
+  const total  = slides.length;
+  const prog   = document.getElementById('prog');
+  const dotContainers = Array.from(document.querySelectorAll('.dots'));
+  let cur = 0;
+  ctrls.classList.toggle('dark', slides[0].classList.contains('dark'));
+
+  dotContainers.forEach(container => {
+    slides.forEach((_, i) => {
+      const d = document.createElement('span');
+      d.className = 'dot' + (i === 0 ? ' on' : '');
+      d.addEventListener('click', () => go(i));
+      container.appendChild(d);
+    });
+  });
+
+  function go(n) {
+    slides[cur].classList.remove('active');
+    cur = (n + total) % total;
+    slides[cur].classList.add('active');
+    ctrls.classList.toggle('dark', slides[cur].classList.contains('dark'));
+    prog.style.width = ((cur + 1) / total * 100) + '%';
+    dotContainers.forEach(container => {
+      Array.from(container.children).forEach((d, i) => d.classList.toggle('on', i === cur));
+    });
+  }
+
+  document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+  document.getElementById('next').addEventListener('click', () => go(cur + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft')              { e.preventDefault(); go(cur - 1); }
+  });
+
+  document.querySelectorAll('.checklist li').forEach(li => {
+    li.addEventListener('click', () => li.classList.toggle('checked'));
+  });
+
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', e => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
+      dx < 0 ? go(cur + 1) : go(cur - 1);
+    }
+  }, { passive: true });
+
+  prog.style.width = (1 / total * 100) + '%';
+})();
+</script>
+<script>
+// Segmented toggles: [data-show] container switches its [data-v] children
+document.querySelectorAll('[data-show]').forEach(box => {
+  const apply = v => {
+    box.dataset.show = v;
+    box.querySelectorAll(':scope > [data-v]').forEach(el => { el.style.display = el.dataset.v === v ? '' : 'none'; });
+    box.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', b.dataset.to === v));
+  };
+  box.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => apply(b.dataset.to)));
+  apply(box.dataset.show);
+});
+
+// Squint test
+document.querySelectorAll('[data-sq]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const viz = btn.closest('.viz');
+    viz.querySelector('.sq-wrap').classList.toggle('blur', btn.dataset.sq === '1');
+    viz.querySelectorAll('[data-sq]').forEach(b => b.classList.toggle('on', b === btn));
+  });
+});
+
+// Copy prompt
+document.querySelectorAll('.pr-copy').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.closest('.pr').querySelector('pre').innerText;
+    const done = () => { btn.textContent = '已複製'; btn.classList.add('done'); setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('done'); }, 1600); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(() => {});
+    else { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  });
+});
+</script>
 </body>
 </html>
