@@ -1266,6 +1266,12 @@ h2 {
 .sc.broken .sc-t { white-space: nowrap; overflow: visible; color: #cf222e; }
 .sc-broken-img { font-size: 10px; color: #94A3B8; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sc-fallback { font-size: 22px; }
+.sc-n { display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 10px; border-top: 1px dashed #E2E8F0; font-size: 10px; line-height: 1.45; }
+.sc-n span { display: flex; gap: 5px; }
+.sc-n.bad { color: #cf222e; background: rgba(207,34,46,.04); }
+.sc-n.bad span::before { content: '✕'; font-weight: 700; }
+.sc-n.ok { color: #1a7f37; background: rgba(26,127,55,.05); }
+.sc-n.ok span::before { content: '✓'; font-weight: 700; }
 .flag { position: absolute; font-size: 9px; font-weight: 700; color: #fff; background: #cf222e; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap; }
 .flag.ok { background: #1a7f37; }
 
@@ -1387,6 +1393,9 @@ h2 {
   .json-flow { grid-template-columns: 1fr; }
   .json-flow .flow-arrow { transform: rotate(90deg); justify-self: center; }
   .ph { align-self: center; }
+  .viz-row[style] { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .viz-row[style] > * { min-width: 0; }
+  .viz-row[style] > .ph { justify-self: center; }
 }
 </style>
 </head>
@@ -1885,13 +1894,13 @@ h2 {
           </div>
           <!-- broken -->
           <div class="st-row cn" data-v="broken">
-            <div class="sc broken" style="overflow:visible"><div class="sc-img g1"><span class="flag" style="left:6px;top:6px">標題溢出</span></div><div class="sc-b"><span class="sc-t">2026 年末感謝祭・華山週末選物市集暨在地小農與文創品牌聯合快閃活動</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p">NT$ 0</span><span class="sc-btn">報名</span></div></div></div>
-            <div class="sc"><div class="sc-img" style="background:#F1F5F9"><span class="sc-broken-img">⊘<span>image.png</span></span><span class="flag" style="left:6px;top:6px">沒有圖片</span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn">報名</span></div><span class="flag" style="position:static;align-self:flex-start;margin-top:4px">已額滿卻還能報名</span></div></div>
+            <div class="sc broken" style="overflow:visible"><div class="sc-img g1"></div><div class="sc-b"><span class="sc-t">2026 年末感謝祭・華山週末選物市集暨在地小農、文創品牌與獨立出版聯合快閃活動（含手作工作坊、市集導覽與現場音樂表演）</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p">NT$ 0</span><span class="sc-btn">報名</span></div></div><div class="sc-n bad"><span>標題溢出卡片範圍</span><span>0 元直接顯示為「NT$ 0」</span></div></div>
+            <div class="sc"><div class="sc-img" style="background:#F1F5F9"><span class="sc-broken-img">⊘<span>image.png</span></span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn">報名</span></div></div><div class="sc-n bad"><span>圖片載入失敗，顯示破圖</span><span>已額滿仍可點選「報名」</span></div></div>
           </div>
           <!-- fixed -->
           <div class="st-row cn" data-v="fixed">
-            <div class="sc"><div class="sc-img g1"><span class="flag ok" style="left:6px;top:6px">最多 2 行</span></div><div class="sc-b"><span class="sc-t clamp">2026 年末感謝祭・華山週末選物市集暨在地小農與文創品牌聯合快閃活動</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p" style="color:#0F766E">免費</span><span class="sc-btn">報名</span></div></div></div>
-            <div class="sc"><div class="sc-img" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)"><span class="sc-fallback">🏺</span><span class="flag ok" style="left:6px;top:6px">分類預設圖</span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn off">已額滿</span></div></div></div>
+            <div class="sc"><div class="sc-img g1"></div><div class="sc-b"><span class="sc-t clamp">2026 年末感謝祭・華山週末選物市集暨在地小農、文創品牌與獨立出版聯合快閃活動（含手作工作坊、市集導覽與現場音樂表演）</span><span class="sc-m">12/6（六）· 華山文創園區</span><div class="sc-f"><span class="sc-p" style="color:#0F766E">免費</span><span class="sc-btn">報名</span></div></div><div class="sc-n ok"><span>標題最多 2 行，超出以「…」截斷</span><span>0 元改顯示「免費」</span></div></div>
+            <div class="sc"><div class="sc-img" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)"><span class="sc-fallback">🏺</span></div><div class="sc-b"><span class="sc-t">陶藝</span><span class="sc-m">12/7（日）· 大稻埕</span><div class="sc-f"><span class="sc-p">NT$ 12,800</span><span class="sc-btn off">已額滿</span></div></div><div class="sc-n ok"><span>無圖片時使用分類預設圖</span><span>額滿時按鈕停用並顯示「已額滿」</span></div></div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;justify-content:center;gap:12px">
