@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期中報告簡報規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+:root {
+  --bg:      #fbfbfd;
+  --dark:    #1d1d1f;
+  --muted:   #6e6e73;
+  --accent:  #0066cc;
+  --accent3: #4094ff;
+  --surface: #f5f5f7;
+  --card:    #e8e8ed;
+  --border:  #d2d2d7;
+  --code-bg: #1d1d1f;
+  --max-w:   760px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--dark);
+  -webkit-font-smoothing: antialiased;
+  padding: 0 24px 80px;
+}
+
+/* ── Top bar ─────────────────────────────── */
+.topbar {
+  max-width: var(--max-w); margin: 0 auto; padding: 28px 0 0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--accent);
+  text-decoration: none; letter-spacing: .04em; transition: opacity .2s;
+}
+.back-link:hover { opacity: .7; }
+.back-link::before { content: '←'; }
+.unit-pill {
+  font-size: 11px; font-weight: 600; letter-spacing: .09em;
+  color: var(--accent); background: rgba(0,102,204,.09);
+  padding: 4px 11px; border-radius: 20px;
+}
+
+/* ── Hero ────────────────────────────────── */
+.hero {
+  max-width: var(--max-w); margin: 0 auto; padding: 52px 0 40px;
+  border-bottom: 1px solid var(--border);
+}
+.overline {
+  font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+}
+.hero h1 {
+  font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; letter-spacing: -.045em;
+  line-height: 1.15; margin-bottom: 14px;
+}
+.hero p { font-size: 1rem; color: var(--muted); line-height: 1.7; }
+.hero p strong { color: var(--dark); }
+
+/* ── Facts ───────────────────────────────── */
+.facts {
+  max-width: var(--max-w); margin: 28px auto 0;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+}
+.fact { padding: 16px 18px; background: var(--surface); border-radius: 14px; }
+.fact-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  color: var(--muted); margin-bottom: 6px; display: block;
+}
+.fact-value { font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em; }
+.fact-note { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+
+.role-tip {
+  max-width: var(--max-w); margin: 20px auto 0;
+  display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px;
+  background: rgba(0,102,204,.06); border: 1px solid rgba(0,102,204,.14);
+  border-radius: 14px; font-size: .88rem; line-height: 1.65;
+}
+.role-tip-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+/* ── Section ─────────────────────────────── */
+.section {
+  max-width: var(--max-w); margin: 52px auto 0; padding-top: 44px;
+  border-top: 1px solid var(--border);
+}
+.section > h2 {
+  font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 700; letter-spacing: -.03em;
+  line-height: 1.3; margin-bottom: 8px;
+}
+.section > .sub { font-size: .92rem; color: var(--muted); line-height: 1.65; margin-bottom: 24px; }
+.section > .sub strong { color: var(--dark); }
+
+/* ── Time split ──────────────────────────── */
+.timebar { display: flex; height: 44px; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+.timebar div {
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8rem; font-weight: 700; color: #fff; white-space: nowrap;
+}
+.tb-a { background: var(--accent); flex: 5; }
+.tb-b { background: var(--accent3); flex: 20; }
+.tb-c { background: #8fb8ea; flex: 5; color: var(--dark) !important; }
+.time-legend { display: grid; grid-template-columns: 5fr 20fr 5fr; gap: 8px; font-size: .78rem; color: var(--muted); line-height: 1.5; }
+.time-legend b { color: var(--dark); display: block; font-size: .82rem; }
+
+/* ── Outline map ─────────────────────────── */
+.outline-group { margin-bottom: 14px; }
+.outline-title { font-size: .78rem; font-weight: 700; color: var(--muted); margin-bottom: 6px; letter-spacing: .04em; }
+.outline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.outline a {
+  display: block; padding: 12px 14px; border-radius: 12px; background: var(--surface);
+  text-decoration: none; color: var(--dark); border: 1px solid transparent;
+  transition: border-color .2s, background .2s;
+}
+.outline a:hover { border-color: rgba(0,102,204,.35); background: #fff; }
+.outline .o-no { font-size: 10px; font-weight: 700; color: var(--accent); letter-spacing: .08em; }
+.outline .o-name { font-size: .86rem; font-weight: 600; margin-top: 2px; display: block; }
+.outline .o-pages { font-size: .74rem; color: var(--muted); }
+.outline a.key { background: rgba(0,102,204,.07); }
+
+/* ── Part heading ────────────────────────── */
+.part {
+  margin-top: 48px; padding: 18px 22px; border-radius: 14px;
+  background: var(--dark); color: #fff;
+  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+}
+.part-tag { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--accent3); }
+.part h3 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+.part span.part-time { margin-left: auto; font-size: .8rem; color: #a1a1a6; }
+
+/* ── Block ───────────────────────────────── */
+.block { padding: 32px 0 0; scroll-margin-top: 24px; }
+.block + .block { margin-top: 32px; border-top: 1px dashed var(--border); }
+.block-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.block-no {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--accent);
+  background: rgba(0,102,204,.08); padding: 4px 10px; border-radius: 20px;
+}
+.block h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.025em; }
+.block-unit { font-size: .74rem; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 6px; }
+.block-pages { font-size: .8rem; color: var(--muted); margin-left: auto; }
+.block-why { font-size: .92rem; color: var(--muted); line-height: 1.65; margin-bottom: 16px; }
+.block-why strong { color: var(--dark); }
+.tag-key {
+  font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #fff;
+  background: var(--accent); padding: 3px 8px; border-radius: 6px;
+}
+
+.must { background: var(--surface); border-radius: 14px; padding: 18px 22px; margin-bottom: 12px; }
+.must-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; margin-bottom: 10px; display: block; }
+.must ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.must li { font-size: .9rem; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; }
+.must li::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  flex-shrink: 0; margin-top: .55em;
+}
+.must code, .coach-tip code {
+  font-family: 'SF Mono', 'Menlo', monospace; font-size: .8em;
+  background: #fff; border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
+}
+
+.ask { border-left: 3px solid var(--accent3); padding: 4px 0 4px 16px; margin: 14px 0; }
+.ask-title { font-size: .8rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.ask p { font-size: .9rem; line-height: 1.7; }
+
+.coach-tip {
+  margin-top: 12px; padding: 14px 18px; background: var(--surface); border-radius: 12px;
+  font-size: .85rem; color: var(--muted); line-height: 1.65;
+}
+.coach-tip strong { color: var(--dark); font-weight: 600; }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.compare div { padding: 14px 16px; border-radius: 12px; font-size: .86rem; line-height: 1.6; }
+.compare .bad { background: #fff1f0; border: 1px solid #ffd6d2; }
+.compare .good { background: #effaf3; border: 1px solid #c9ecd5; }
+.compare b { display: block; font-size: .72rem; letter-spacing: .08em; margin-bottom: 4px; }
+.compare .bad b { color: #c4291c; }
+.compare .good b { color: #1a7f3c; }
+
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.tier { padding: 16px; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+.tier-name { font-size: .9rem; font-weight: 700; margin-bottom: 4px; }
+.tier-desc { font-size: .8rem; color: var(--muted); line-height: 1.55; }
+.tier.t1 { border-top: 3px solid var(--accent); }
+.tier.t2 { border-top: 3px solid var(--accent3); }
+.tier.t3 { border-top: 3px solid var(--border); }
+
+.table-wrap { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .84rem; min-width: 520px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.55; }
+th { font-size: .72rem; letter-spacing: .06em; color: var(--muted); font-weight: 700; background: var(--surface); }
+td.em { color: var(--muted); font-style: italic; }
+
+/* ── Prompt block ────────────────────────── */
+.prompt-block {
+  background: var(--code-bg); border-radius: 14px; padding: 26px 30px;
+  position: relative; margin-top: 14px;
+}
+.prompt-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: #4094ff; margin-bottom: 12px; display: block;
+}
+.prompt-block pre {
+  font-family: 'SF Mono', 'Fira Code', 'Menlo', monospace;
+  font-size: .8rem; line-height: 1.75; color: #e8e8ed;
+  white-space: pre-wrap; word-break: break-word;
+}
+.prompt-block pre em { color: #9a9aa0; font-style: italic; }
+.copy-btn {
+  position: absolute; top: 14px; right: 14px;
+  font-size: 11px; font-weight: 600; letter-spacing: .04em; color: #a1a1a6;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1);
+  border-radius: 8px; padding: 5px 12px; cursor: pointer; transition: background .2s, color .2s;
+}
+.copy-btn:hover { background: rgba(255,255,255,.13); color: #e8e8ed; }
+.copy-btn.copied { color: #4094ff; }
+
+/* ── Spec ────────────────────────────────── */
+.spec { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.spec-item { padding: 16px 18px; background: var(--surface); border-radius: 14px; }
+.spec-item h4 { font-size: .9rem; font-weight: 700; margin-bottom: 6px; letter-spacing: -.01em; }
+.spec-item p { font-size: .84rem; color: var(--muted); line-height: 1.6; }
+.spec-item code {
+  font-family: 'SF Mono', 'Menlo', monospace; font-size: .78rem; color: var(--dark);
+  background: #fff; border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px;
+  word-break: break-all;
+}
+
+/* ── Outcome ─────────────────────────────── */
+.outcome {
+  max-width: var(--max-w); margin: 52px auto 0; padding: 32px 36px;
+  background: var(--surface); border-radius: 20px; border: 1px solid var(--border);
+}
+.outcome h3 { font-size: 1rem; font-weight: 700; margin-bottom: 16px; }
+.outcome ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.outcome li { font-size: .92rem; line-height: 1.6; display: flex; gap: 10px; align-items: flex-start; }
+.outcome li::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  flex-shrink: 0; margin-top: .55em;
+}
+
+@media (max-width: 640px) {
+  body { padding: 0 16px 64px; }
+  .facts, .outline { grid-template-columns: 1fr 1fr; }
+  .tiers, .spec, .compare { grid-template-columns: 1fr; }
+  .time-legend { grid-template-columns: 1fr; }
+  .timebar div { font-size: .7rem; }
+  .prompt-block { padding: 48px 20px 22px; }
+  .outcome { padding: 24px 22px; }
+  .block-pages, .part span.part-time { margin-left: 0; width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back-link" href="../index.html">回到課程首頁</a>
+  <span class="unit-pill">期中報告</span>
+</div>
+
+<!-- Hero -->
+<div class="hero">
+  <p class="overline">Midterm Presentation Guide</p>
+  <h1>期中報告<br>簡報製作規範</h1>
+  <p>12 個單元全部上完後，用一份簡報完整呈現你的個人專題，內容分成兩個部分：<strong>專案報告</strong>說明你為什麼做、希望達到什麼目的；<strong>UI 設計</strong>展示你把它做成什麼樣子，以及背後的設計決策。</p>
+</div>
+
+<div class="facts">
+  <div class="fact"><span class="fact-label">形式</span><div class="fact-value">個人報告</div><div class="fact-note">延續 Unit 05 檢核點的個人專題</div></div>
+  <div class="fact"><span class="fact-label">時間</span><div class="fact-value">約 30 分鐘</div><div class="fact-note">專案報告加 UI 設計，含實際操作展示</div></div>
+  <div class="fact"><span class="fact-label">頁數</span><div class="fact-value">約 15–22 頁</div><div class="fact-note">建議值，依內容調整</div></div>
+  <div class="fact"><span class="fact-label">繳交</span><div class="fact-value">雲端連結或 PDF</div><div class="fact-note">簡報工具不限，另附 Figma 連結</div></div>
+</div>
+
+<div class="role-tip">
+  <span class="role-tip-icon">💡</span>
+  <span>用工程師的角度來想也可以，例如「我想解決自己常遇到的某個麻煩」或「我想把某個流程做得更順」。重點是<strong>每個功能、每個畫面都要能回到「為什麼要這樣做」</strong>，而不是想到什麼就加什麼。</span>
+</div>
+
+<!-- Time -->
+<div class="section" id="time">
+  <h2>時間分配建議</h2>
+  <p class="sub">30 分鐘大約這樣分配。<strong>UI 設計的篇幅最多</strong>，但專案目的要先講清楚，聽的人才看得懂你的畫面。</p>
+  <div class="timebar" role="img" aria-label="時間分配：專案報告約 5 分鐘，UI 設計約 20 分鐘，總結約 5 分鐘">
+    <div class="tb-a">專案報告 ~5 分</div>
+    <div class="tb-b">UI 設計 ~20 分</div>
+    <div class="tb-c">總結 ~5 分</div>
+  </div>
+  <div class="time-legend">
+    <div><b>Part A　區塊 01–02</b>封面、專題目的</div>
+    <div><b>Part B　區塊 03–08</b>設計系統、高保真頁面、狀態、RWD、原則檢查、實際操作展示</div>
+    <div><b>Part C　區塊 09–10</b>AI 協作、未來目標</div>
+  </div>
+</div>
+
+<!-- Structure -->
+<div class="section" id="structure">
+  <h2>簡報架構</h2>
+  <p class="sub">共 3 個部分、10 個區塊，建議依這個順序安排。藍底的是<strong>最重要的區塊</strong>，可以多花點時間把它們講清楚。</p>
+
+  <nav aria-label="簡報架構目錄">
+    <div class="outline-group">
+      <div class="outline-title">Part A · 專案報告</div>
+      <div class="outline">
+        <a href="#b1"><span class="o-no">01</span><span class="o-name">封面</span><span class="o-pages">1 頁</span></a>
+        <a href="#b2" class="key"><span class="o-no">02</span><span class="o-name">專題目的</span><span class="o-pages">1–2 頁</span></a>
+        <a href="#b3" hidden><span class="o-no">03</span><span class="o-name">點子發想</span><span class="o-pages">1 頁</span></a>
+        <a href="#b4" hidden class="key"><span class="o-no">04</span><span class="o-name">功能思考</span><span class="o-pages">2–3 頁</span></a>
+        <a href="#b5" hidden><span class="o-no">05</span><span class="o-name">流程與架構</span><span class="o-pages">2 頁</span></a>
+        <a href="#b6" hidden><span class="o-no">06</span><span class="o-name">Wireframe</span><span class="o-pages">2–3 頁</span></a>
+      </div>
+    </div>
+    <div class="outline-group">
+      <div class="outline-title">Part B · UI 設計</div>
+      <div class="outline">
+        <a href="#b7"><span class="o-no">03</span><span class="o-name">設計系統</span><span class="o-pages">2–3 頁</span></a>
+        <a href="#b8" class="key"><span class="o-no">04</span><span class="o-name">主要頁面</span><span class="o-pages">3–4 頁</span></a>
+        <a href="#b9"><span class="o-no">05</span><span class="o-name">次頁與狀態頁</span><span class="o-pages">2–3 頁</span></a>
+        <a href="#b10"><span class="o-no">06</span><span class="o-name">響應式設計</span><span class="o-pages">1–2 頁</span></a>
+        <a href="#b11"><span class="o-no">07</span><span class="o-name">設計原則檢查</span><span class="o-pages">2 頁</span></a>
+        <a href="#b12" class="key"><span class="o-no">08</span><span class="o-name">實際操作展示</span><span class="o-pages">現場展示</span></a>
+      </div>
+    </div>
+    <div class="outline-group">
+      <div class="outline-title">Part C · 總結</div>
+      <div class="outline">
+        <a href="#b13"><span class="o-no">09</span><span class="o-name">AI 協作紀錄</span><span class="o-pages">1 頁</span></a>
+        <a href="#b14" class="key"><span class="o-no">10</span><span class="o-name">未來目標</span><span class="o-pages">1 頁</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═════════ Part A ═════════ -->
+  <div class="part"><span class="part-tag">PART A</span><h3>專案報告</h3><span class="part-time">約 5 分鐘</span></div>
+
+  <!-- 01 -->
+  <div class="block" id="b1">
+    <div class="block-head"><span class="block-no">01</span><h3>封面</h3><span class="block-pages">1 頁</span></div>
+    <p class="block-why">讓大家在 5 秒內知道你在做什麼。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>專題名稱</li>
+        <li>一句話定位：「這是一個讓＿＿可以＿＿的＿＿」</li>
+        <li>姓名、產品類型（App／網站／後台系統…）</li>
+        <li>可以直接放一張最具代表性的高保真畫面</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 02 -->
+  <div class="block" id="b2">
+    <div class="block-head"><span class="block-no">02</span><h3>專題目的</h3><span class="tag-key">重點</span><span class="block-unit">Unit 01–02</span><span class="block-pages">1–2 頁</span></div>
+    <p class="block-why">說明你為什麼想做這個，以及它要解決什麼問題。這頁是整份簡報的地基，後面所有功能和畫面都要能連回這裡。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li><strong>動機：</strong>為什麼想做？是自己遇到的麻煩、工作上看到的問題，還是想改善某個既有工具？</li>
+        <li><strong>要解決的問題：</strong>現在的做法哪裡不方便？用 1–2 句具體描述。</li>
+        <li><strong>想帶來的改變：</strong>做出來之後，什麼事情會變得更快、更簡單或更不容易出錯？</li>
+      </ul>
+    </div>
+    <div class="compare">
+      <div class="bad"><b>✕ 太模糊</b>「我想做一個好用的記帳 App，讓大家生活更方便。」</div>
+      <div class="good"><b>✓ 具體</b>「我每次和朋友出去玩都要手動算誰欠誰多少，常常算錯。我想做一個能自動分帳、直接告訴每個人該轉多少錢的工具。」</div>
+    </div>
+  </div>
+
+  <!-- 03–06：暫時隱藏（移除 hidden 屬性即可恢復） -->
+  <!-- 03 -->
+  <div class="block" id="b3" hidden>
+    <div class="block-head"><span class="block-no">03</span><h3>點子發想</h3><span class="block-unit">Unit 02</span><span class="block-pages">1 頁</span></div>
+    <p class="block-why">展示你一開始想過哪些方向，以及最後怎麼收斂成現在的方案。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>Crazy 8s 草圖，或用 AI 瘋狂點子挑戰得到的點子（挑 3–5 個即可）</li>
+        <li><strong>保留了哪一個、捨棄了哪些，各用一句話說明理由</strong></li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>不用把 8 格草圖全部放大，拍一張全圖，再圈出你選中的那格就好。</div>
+  </div>
+
+  <!-- 04 -->
+  <div class="block" id="b4" hidden>
+    <div class="block-head"><span class="block-no">04</span><h3>功能思考</h3><span class="tag-key">重點</span><span class="block-unit">Unit 01–02</span><span class="block-pages">2–3 頁</span></div>
+    <p class="block-why">專案報告最重要的部分。我們要看的不是功能有幾個，而是<strong>你怎麼判斷該做哪些功能</strong>。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li><strong>核心任務：</strong>使用者打開這個產品，最主要想完成的那 1 件事是什麼？</li>
+        <li><strong>Functional Map：</strong>主模組 → 底下的功能，用樹狀圖或表格呈現</li>
+        <li><strong>功能分級：</strong>把每個功能放進下面三個等級之一，並說明分級理由</li>
+        <li><strong>調整紀錄：</strong>從一開始到現在，刪掉、合併或新增了哪些功能？為什麼？</li>
+      </ul>
+    </div>
+    <div class="tiers">
+      <div class="tier t1"><div class="tier-name">必要（Must）</div><div class="tier-desc">少了它，核心任務就完成不了。這次設計稿一定要有。</div></div>
+      <div class="tier t2"><div class="tier-name">加分（Should）</div><div class="tier-desc">讓體驗更順，但沒有它還是能用。</div></div>
+      <div class="tier t3"><div class="tier-name">未來（Could）</div><div class="tier-desc">好點子，但先放進「未來目標」那頁。</div></div>
+    </div>
+    <div class="ask">
+      <div class="ask-title">每個功能都問自己三個問題</div>
+      <p>① 它幫助完成核心任務的哪一步？　② 拿掉它，使用者會卡住嗎？　③ 它的目的是不是已經有其他功能做到了？</p>
+    </div>
+    <div class="prompt-block">
+      <button class="copy-btn" onclick="copyPrompt(this)">複製</button>
+      <span class="prompt-label">Prompt · 功能審查</span>
+      <pre>我正在設計一個 <em>[產品類型，例如：朋友出遊分帳工具]</em>。
+它的目的是 <em>[專題目的，一句話]</em>。
+使用者最主要的任務是 <em>[核心任務]</em>。
+
+這是我目前的功能架構：
+<em>[主模組 A]</em> → <em>[功能 1、功能 2、功能 3]</em>
+<em>[主模組 B]</em> → <em>[功能 4、功能 5]</em>
+
+請你扮演一位嚴格的產品審查者，幫我：
+1. 把每個功能分成「必要／加分／未來」三級，並說明理由。
+2. 指出哪些功能和核心任務無關，或彼此重複。
+3. 指出完成核心任務時，還缺少哪一個功能。
+請直接指出問題，不需要客氣。</pre>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>AI 的分級只是參考。簡報上要寫的是<strong>你最後的決定</strong>；如果你不同意 AI 的意見，把理由寫出來，這反而是加分。</div>
+  </div>
+
+  <!-- 05 -->
+  <div class="block" id="b5" hidden>
+    <div class="block-head"><span class="block-no">05</span><h3>流程與架構</h3><span class="block-unit">Unit 01–02</span><span class="block-pages">2 頁</span></div>
+    <p class="block-why">說明使用者怎麼一步步完成核心任務，以及整個產品有哪些頁面。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li><strong>User Flow：</strong>核心任務從進入到完成的流程，至少要有 1 條</li>
+        <li>流程中至少包含 <strong>1 個判斷或例外</strong>（例如：沒有登入、找不到資料、輸入錯誤）</li>
+        <li><strong>資訊架構（Sitemap）：</strong>列出所有頁面，以及頁面之間的層級關係</li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>流程裡的每個例外，都應該在 Part B 的狀態頁找到對應的畫面。</div>
+  </div>
+
+  <!-- 06 -->
+  <div class="block" id="b6" hidden>
+    <div class="block-head"><span class="block-no">06</span><h3>Wireframe 與檢核點調整</h3><span class="block-unit">Unit 03–05</span><span class="block-pages">2–3 頁</span></div>
+    <p class="block-why">展示頁面結構是怎麼來的，以及 Unit 05 檢核點之後你改了什麼。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>3–5 個關鍵頁面的 Wireframe，涵蓋核心任務流程中的每一步</li>
+        <li>每個頁面標註：<strong>這頁的目的</strong>和<strong>主要操作</strong>（各一句）</li>
+        <li><strong>檢核點回饋：</strong>Unit 05 收到哪些建議？你採用了哪些、怎麼改？（可用 Before／After 呈現）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ═════════ Part B ═════════ -->
+  <div class="part"><span class="part-tag">PART B</span><h3>UI 設計</h3><span class="part-time">約 20 分鐘</span></div>
+
+  <!-- 07 -->
+  <div class="block" id="b7">
+    <div class="block-head"><span class="block-no">03</span><h3>視覺風格與設計系統</h3><span class="block-unit">Unit 08–09</span><span class="block-pages">2–3 頁</span></div>
+    <p class="block-why">在展示畫面之前，先交代你的設計規則。有了規則，畫面才會一致。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li><strong>色彩：</strong>主色、輔色、強調色與比例（60-30-10），以及主要文字的對比度是否符合 WCAG AA</li>
+        <li><strong>字體：</strong>字型選擇與字級階層（標題／內文／說明），以及行高</li>
+        <li><strong>間距：</strong>使用的間距系統（例如 8pt：8、16、24、32…）</li>
+        <li><strong>元件：</strong>按鈕、輸入框、卡片、導覽等基礎元件，以及它們的狀態變體（預設／hover／停用…）</li>
+        <li>說明這個風格<strong>為什麼適合你的產品目的</strong></li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>直接截 Figma 的 Styles／Variables 面板和元件頁就好，不需要另外重做一份漂亮的規範圖。</div>
+  </div>
+
+  <!-- 08 -->
+  <div class="block" id="b8">
+    <div class="block-head"><span class="block-no">04</span><h3>主要頁面</h3><span class="tag-key">重點</span><span class="block-unit">Unit 10</span><span class="block-pages">3–4 頁</span></div>
+    <p class="block-why">展示核心任務最關鍵的 1–2 個高保真頁面，並說明<strong>每個設計決策背後的理由</strong>。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>1–2 個核心頁面的高保真設計稿（例如首頁、列表頁、主要操作頁）</li>
+        <li><strong>Wireframe → 高保真對照：</strong>結構上改了什麼？為什麼？</li>
+        <li><strong>設計說明：</strong>在畫面旁標註 2–3 個重點，每個都寫出「決策、理由、依據」</li>
+        <li>每頁只有一個最主要的行動（Primary Action），而且一眼就看得出來</li>
+        <li>使用真實內容或接近真實的假資料，包含長標題、空欄位等邊界情況</li>
+      </ul>
+    </div>
+    <div class="compare">
+      <div class="bad"><b>✕ 只描述畫面</b>「我把按鈕改成藍色，放在下面。」</div>
+      <div class="good"><b>✓ 決策＋理由＋依據</b>「『建立分帳』是首頁唯一的主要行動，所以用主色並固定在拇指好按的底部（Fitts's Law）。」</div>
+    </div>
+  </div>
+
+  <!-- 09 -->
+  <div class="block" id="b9">
+    <div class="block-head"><span class="block-no">05</span><h3>次頁與狀態頁</h3><span class="block-unit">Unit 11</span><span class="block-pages">2–3 頁</span></div>
+    <p class="block-why">展示主流程以外的頁面，以及出狀況時畫面長什麼樣子。這是讓設計稿從「好看」變成「能用」的關鍵。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>2–3 個次頁（例如細節頁、表單頁、設定頁、結帳頁）</li>
+        <li>至少 2 種介面狀態：<strong>空狀態、載入狀態、錯誤狀態</strong>、部分資料狀態等</li>
+        <li>每個狀態說明：什麼情況下會出現？使用者接下來可以做什麼？</li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>好的錯誤狀態要同時說明「發生了什麼」和「怎麼修正」。只寫「發生錯誤」是不夠的。</div>
+  </div>
+
+  <!-- 10 -->
+  <div class="block" id="b10">
+    <div class="block-head"><span class="block-no">06</span><h3>響應式設計</h3><span class="block-unit">Unit 12</span><span class="block-pages">1–2 頁</span></div>
+    <p class="block-why">展示同一個頁面在不同裝置上的樣子，以及你的版面切換邏輯。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>至少 1 個頁面的兩種裝置版本（桌機＋手機，或手機＋平板）並排呈現</li>
+        <li>採用 Mobile First 還是 Desktop First？斷點設在哪裡？</li>
+        <li>使用了哪一種 RWD 版面模式（例如 Column Drop、Off Canvas），以及為什麼</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="block" id="b11">
+    <div class="block-head"><span class="block-no">07</span><h3>設計原則檢查</h3><span class="block-unit">Unit 06–07</span><span class="block-pages">2 頁</span></div>
+    <p class="block-why">用課程學過的原則檢查自己的設計，證明你的畫面不是憑感覺做的。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>用 <strong>Nielsen 十大易用性原則</strong>檢查，至少挑 3 條，說明符合或違反之處</li>
+        <li>至少 1 個<strong>完形心理學或 Laws of UX</strong>的應用說明</li>
+        <li>至少 2 組 <strong>Before／After</strong>：發現了什麼問題 → 依據哪條原則 → 怎麼修正</li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>可以用課程首頁下方的 <code>uiux-check</code> Skill 先跑一次審查，再挑出你同意的問題來修正。記得在簡報中寫出哪些是你自己判斷的。</div>
+  </div>
+
+  <!-- 12 -->
+  <div class="block" id="b12">
+    <div class="block-head"><span class="block-no">08</span><h3>實際操作展示</h3><span class="tag-key">重點</span><span class="block-unit">Unit 11</span><span class="block-pages">現場展示</span></div>
+    <p class="block-why">現場實際操作一次，讓大家看到使用者從進入到完成任務的完整流程。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>用可點擊的 Figma Prototype，<strong>現場從頭到尾操作一次核心任務</strong>（約 3–5 分鐘）</li>
+        <li>邊操作邊說明：這一步使用者在做什麼？畫面怎麼引導他往下走？</li>
+        <li>有餘裕的話，也可以示範 1 個狀態頁（例如輸入錯誤時的畫面）或切換到手機版</li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>報告前先確認 Prototype 的起始畫面和連線都正確，也可以預先錄一段操作影片當備案，以免現場網路出問題。</div>
+  </div>
+
+  <!-- ═════════ Part C ═════════ -->
+  <div class="part"><span class="part-tag">PART C</span><h3>總結</h3><span class="part-time">約 5 分鐘</span></div>
+
+  <!-- 13 -->
+  <div class="block" id="b13">
+    <div class="block-head"><span class="block-no">09</span><h3>AI 協作紀錄</h3><span class="block-unit">全課程</span><span class="block-pages">1 頁</span></div>
+    <p class="block-why">說明你在哪些地方用了 AI，以及<strong>哪些決定是你自己做的</strong>。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li>挑 3–4 次最有影響的 AI 使用經驗，階段不限</li>
+        <li>至少 1 次是「沒有照 AI 的建議做」，並說明原因</li>
+      </ul>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>使用階段</th><th>我問了什麼</th><th>AI 給了什麼</th><th>我的決定與理由</th></tr></thead>
+        <tbody>
+          <tr><td>功能思考</td><td class="em">請 AI 審查功能分級</td><td class="em">認為「匯率換算」是必要功能</td><td class="em">不同意，因為目標是國內出遊，改放到「未來」</td></tr>
+          <tr><td>主要頁面</td><td class="em">請 AI 產生首頁按鈕文案</td><td class="em">給了 5 個版本</td><td class="em">選「開始分帳」，因為最短且動詞開頭</td></tr>
+          <tr><td>狀態頁</td><td class="em">請 AI 寫錯誤訊息</td><td class="em">「系統異常，請稍後再試」</td><td class="em">改寫，補上原因和修正方式</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 14 -->
+  <div class="block" id="b14">
+    <div class="block-head"><span class="block-no">10</span><h3>未來目標與下一步</h3><span class="tag-key">重點</span><span class="block-pages">1 頁</span></div>
+    <p class="block-why">說明這個專題最終希望達到什麼目的，以及如果繼續做下去，接下來要怎麼走。</p>
+    <div class="must">
+      <span class="must-title">建議可以放</span>
+      <ul>
+        <li><strong>目前完成度：</strong>完成了哪些？還有哪些沒做完？</li>
+        <li><strong>長期目標：</strong>如果真的上線，希望它達到什麼目的？要<strong>怎麼判斷它成功了</strong>？（例如：分帳時間從 10 分鐘縮短到 1 分鐘）</li>
+        <li><strong>未來功能：</strong>還想加入哪些功能，以及優先順序</li>
+        <li><strong>下一步：</strong>如果要開始開發，第一步會做什麼？</li>
+      </ul>
+    </div>
+    <div class="coach-tip"><strong>小提醒：</strong>「讓生活更方便」不算目標，因為無法驗證。目標最好能用一個數字或一個看得到的行為來判斷。</div>
+  </div>
+</div>
+
+<!-- Format spec -->
+<div class="section" id="format">
+  <h2>製作格式</h2>
+  <p class="sub">簡報工具不限（Canva、Google Slides、Figma Slides、GitHub Pages、Keynote、PowerPoint 都可以），以下格式供參考。</p>
+  <div class="spec">
+    <div class="spec-item"><h4>比例與頁碼</h4><p>16:9 橫式，每頁右下角標頁碼，方便問答時指定頁面。</p></div>
+    <div class="spec-item"><h4>字級</h4><p>以「坐在教室後排也看得清楚」為準。投影片工具大約是標題 36pt、內文 20pt 以上；網頁簡報（如 GitHub Pages）大約是標題 48px、內文 26px 以上。</p></div>
+    <div class="spec-item"><h4>一頁一重點</h4><p>每頁只講一件事，文字不超過 6 行。完整的句子留給口頭說明。</p></div>
+    <div class="spec-item"><h4>畫面清晰</h4><p>設計稿請從 Figma 匯出（2x），一頁最多放 2–3 個畫面，不要用手機翻拍螢幕。</p></div>
+    <div class="spec-item"><h4>Figma 連結</h4><p>設計檔與 Prototype 的分享權限都設為「Anyone with the link can view」，連結放在最後一頁。</p></div>
+    <div class="spec-item"><h4>繳交方式</h4><p><strong style="color:var(--dark)">雲端連結：</strong>Canva、Google Slides、Figma Slides、GitHub Pages 等，記得開啟「知道連結的人可以檢視」。<br><strong style="color:var(--dark)">PDF：</strong>檔名 <code>UIUX期中_姓名_專題名稱.pdf</code>，大小 30MB 以內。</p></div>
+  </div>
+</div>
+
+<div class="outcome">
+  <h3>記住這三句話</h3>
+  <ul>
+    <li><strong>目的</strong>先行：說不出為什麼要做，功能和畫面再多也沒有意義。</li>
+    <li><strong>決策</strong>要有依據：每個功能、每個設計都說得出「為什麼這樣做」。</li>
+    <li><strong>目標</strong>要能檢驗：「讓生活更方便」不算目標，「縮短 80% 的時間」才算。</li>
+  </ul>
+</div>
+
+<script>
+function copyPrompt(btn) {
+  const pre = btn.closest('.prompt-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = '已複製 ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = '複製'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+</script>
+</body>
+</html>

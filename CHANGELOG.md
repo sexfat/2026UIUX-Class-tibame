@@ -2,6 +2,15 @@
 
 ## 2026-12-01
 
+### 期中報告簡報製作規範
+- **新增 `midterm/presentation-guide.html`**：12 個單元上完後的個人專題報告規範，每人約 30 分鐘。
+  - 時間分配建議：專案報告約 5 分鐘、UI 設計約 20 分鐘、總結約 5 分鐘
+  - Part A 專案報告：封面、專題目的（點子發想、功能思考、流程與架構、Wireframe 四個區塊先以 `hidden` 隱藏，移除屬性即可恢復）
+  - Part B UI 設計：設計系統、主要頁面、次頁與狀態頁、響應式設計、設計原則檢查、實際操作展示
+  - Part C 總結：AI 協作紀錄、未來目標與下一步
+  - 製作格式：簡報工具不限，可繳交雲端連結（Canva、Google Slides、Figma Slides、GitHub Pages）或 PDF
+- **`index.html`**：Claude Skills 區塊新增「期中報告簡報製作規範」卡片。
+
 ### Unit 10：主要頁面 UI 設計實作（含 AI 輔助）
 - **簡報 `Unit_10/slides.html`**：取代原本的空白版本，共 29 張，沿用 Unit 09 版型。
   - Part 1 從線框稿到高保真：保真度光譜、高保真升級五步驟（可切換 Wireframe / High-Fidelity 的示範）、視覺層級與瞇眼測試、常見地雷
