@@ -1251,7 +1251,7 @@ h2 {
 .legend span.d { color: var(--muted); }
 
 /* Stress test cards */
-.st-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.st-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sc { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; color: #0F172A; display: flex; flex-direction: column; }
 .sc-img { height: 82px; position: relative; display: flex; align-items: center; justify-content: center; }
 .sc-b { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
@@ -1262,7 +1262,8 @@ h2 {
 .sc-p { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sc-btn { font-size: 10px; font-weight: 700; color: #fff; background: #0F766E; padding: 5px 10px; border-radius: 6px; }
 .sc-btn.off { background: #E2E8F0; color: #94A3B8; }
-.sc.broken .sc-t { white-space: nowrap; overflow: visible; }
+.sc.broken { position: relative; z-index: 2; }
+.sc.broken .sc-t { white-space: nowrap; overflow: visible; color: #cf222e; }
 .sc-broken-img { font-size: 10px; color: #94A3B8; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sc-fallback { font-size: 22px; }
 .flag { position: absolute; font-size: 9px; font-weight: 700; color: #fff; background: #cf222e; padding: 2px 6px; border-radius: 4px; z-index: 2; white-space: nowrap; }
